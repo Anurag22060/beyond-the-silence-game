@@ -8,6 +8,7 @@ export const ITEMS: Record<string, ItemDef> = {
   gateKey: { id: 'gateKey', name: 'Estate Gate Key', desc: 'Black iron, tagged “H. ESTATE – MAIN GATE”. The tag is warm to the touch.', glyph: '🗝', kind: 'key' },
   studyKey: { id: 'studyKey', name: 'Brass Key', desc: 'A small brass key with a child’s sticker of a moon on the bow. Opens the nursery.', glyph: '🗝', kind: 'key' },
   cellarKey: { id: 'cellarKey', name: 'Cellar Key', desc: 'Long, cold, and rusted at the teeth. Whatever it opens was meant to stay shut.', glyph: '🗝', kind: 'key' },
+  maraRing: { id: 'maraRing', name: 'Silver Ring', desc: 'Mara’s. Engraved inside: “E → M”. It is cold, as if it had only just been taken off.', glyph: '◯', kind: 'story' },
   upperKey: { id: 'upperKey', name: 'Back-Stair Key', desc: 'A plain iron key on a loop of string, tagged “SERVANTS”. The back stairs behind the kitchen.', glyph: '🗝', kind: 'key' },
   masterKey: { id: 'masterKey', name: 'Silver Key', desc: 'Small and tarnished, with a tiny engraved I on the bow. For a lady’s room.', glyph: '🗝', kind: 'key' },
   fuse: { id: 'fuse', name: 'Ceramic Fuse', desc: '60 amp. Labelled “SUB-LEVEL – DO NOT REMOVE” in Dr. Hale’s handwriting.', glyph: '⚡', kind: 'tool' },
@@ -62,6 +63,42 @@ export const DOCS: Record<string, DocDef> = {
   safe: {
     id: 'safe', title: 'Dr. Hale — Last Entry',
     body: `I have decided to keep the cellar key where only family would think to look.\n\nLily did not run away. She went down to the grate to sing back to him and the lights in the nursery have not turned off since. The Board will send their men in the morning to “contain” the house. They will take the boy.\n\nMy wife has made a choice I cannot forgive and cannot stop. If anyone finds this — the second chamber is behind the steel door. The breaker for the lower level is missing its fuse. I hid it upstairs, in Ines’s room, where no one would think to look. The key to the back stairs is in the kitchen cupboard. Do not restore the power.\n\nDo not restore the power.`,
+  },
+  bus_timetable: {
+    id: 'bus_timetable', title: 'Merrow’s End — Bus Timetable',
+    body: `ROUTE 9 — MERROW’S END / THE CITY\n\nLast departure: 19:40.\n\nSomeone has written on the glass in marker, over and over, in handwriting you know better than your own:\n\n“14 OCT. I MISSED IT. I WALKED UP THE ROAD INSTEAD.”\n\nThe date is the night she vanished. The writing is dry. The marker is still warm.`,
+  },
+  store_ledger: {
+    id: 'store_ledger', title: 'Corner Store — Ledger',
+    body: `Last entries, in pencil:\n\nMon. — Sold: 3 candles, 1 tin lamp oil, bread (Mr. Wren).\nTue. — Nobody came. The dogs won’t cross the road since the generator tests.\nWed. — Mr. Wren: “If you hear the hum, shut up and sit down.” I thought he was joking.\nThu. — I locked the till and went to my sister’s. I am writing this on the bus. I will not come back to Merrow’s End.\n\n(The ledger ends. The pencil is still on the page.)`,
+  },
+  wren_diary: {
+    id: 'wren_diary', title: 'Tobias Wren — Diary',
+    body: `The Board’s doctor says my eyes are “the price of working near the Ear”. I can’t see past my own lamp any more. I can hear a pin drop in the east wing.\n\nWhat I have learned:\n— He does not run unless he KNOWS. He sees badly and listens well. Walk slowly. Crouch if you must pass him.\n— Doors stop him for a heartbeat. Close them behind you.\n— If he loses you, he searches. He will check the wardrobe he saw you leave but never the one you reached after.\n— Never hide where he watched you go.\n\nI am so tired of being the monster that keeps the monster in.`,
+  },
+  camp_notes: {
+    id: 'camp_notes', title: 'Mara — Field Notes',
+    body: `DAY 41\n\nThe house keeps a safe behind the painting in the living room. Hale set the code to the minute the dining-room clock stopped. If you cannot find the clock, Lily’s headstone says the same thing, in the graveyard past the church.\n\nThe Caretaker is not the thing to be afraid of. He is afraid too. But he will hurt you if you run past him.\n\nThe girl in the nightdress will lead you to doors. Follow her and she shows you doors. Follow her too long and she shows you the other kind.\n\nIf you are reading this, Eli, I am sorry. I couldn’t wait for you to be ready.`,
+  },
+  camp_map: {
+    id: 'camp_map', title: 'Mara’s Map of Merrow’s End',
+    body: `A hand-drawn map. Red thread links the pins:\n\nBUS SHELTER → THE ROAD → THE GATE\nTHE GATE → THE HOUSE → “UNDER”\nTHE CHURCH → THE GRAVES → “LILY”\nTHE RIVER → “NOWHERE ELSE TO GO”\n\nIn the margin, underlined three times:\n\n“THERE IS NO WAY OUT BUT DOWN.”`,
+  },
+  church_notice: {
+    id: 'church_notice', title: 'Parish Book — St. Alder’s',
+    body: `March 1993.\n\nServices suspended. The organ has begun to play on its own at night. Not hymns. Something slow. Something that waits for the congregation to sing the second line.\n\nMrs. Hale brought her daughter’s coffin on the 14th. Dr. Hale did not attend. The Board’s men stood at the back in grey coats and wrote down who cried.\n\nThe coffin was lighter than it should have been.\n\nI have locked the church. I will not ring the bell again.`,
+  },
+  grave_lily: {
+    id: 'grave_lily', title: 'Headstone — Lily Hale',
+    body: `LILY AUGUSTA HALE\n1986 – 1993\n\n“She stopped when the clock did.”\n\nUnder the dates, in a different, newer chisel, as no one ever carves a gravestone:\n\n03:47\n\nThe earth in front of the stone is soft, and has been disturbed by something small.`,
+  },
+  grave_hale: {
+    id: 'grave_hale', title: 'Headstone — The Hales',
+    body: `DR. AUGUSTIN HALE        INES HALE\n1951 – 1993               1955 – 1993\n\nThere is no date of burial. The stones were set before either of them died.`,
+  },
+  mausoleum: {
+    id: 'mausoleum', title: 'Mausoleum — Iron Door',
+    body: `SEALED BY ORDER OF THE BOARD, 1993.\n\nThe lock is new. The hinges are oiled.\n\nFrom inside, very faintly, something taps the door twice. Then waits. Then taps once more, the way you answer a knock.\n\n(This door will not open yet.)`,
   },
   hale_notes: {
     id: 'hale_notes', title: 'Dr. Hale — Research Notes',

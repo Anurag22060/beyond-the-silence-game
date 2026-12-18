@@ -7,12 +7,13 @@ import type { GameAPI } from './types';
 import { buildHouse } from './house';
 import { buildCellar } from './cellar';
 import { buildUpper, UPPER_X as UX } from './upper';
+import { buildVillage2, buildMountains, newClearing, INTERIORS } from './village2';
 import { audio } from './audio';
 import { mergeStatic } from './merge';
 
 export interface WorldOpts { trees: number; quality: 'low' | 'medium' | 'high' }
 
-export const BOUNDS = { minX: -76, maxX: 76, minZ: -84, maxZ: 72 };
+export const BOUNDS = { minX: -76, maxX: 112, minZ: -84, maxZ: 72 };
 export const HOUSE_BOX = { minX: -14, maxX: 14, minZ: -70.2, maxZ: -39.8 };
 export const CELLAR_X = 80;
 export { UPPER_X } from './upper';
@@ -108,6 +109,8 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   buildHouse(B, M, G, T);
   buildCellar(B, M, G, T);
   buildUpper(B, M, G, T);
+  buildVillage2(B, M, G);
+  buildMountains(B);
 
   B.named.mergeStats = mergeStatic(B.group);
 
@@ -139,6 +142,8 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
 
   const surfaceAt = (x: number, z: number): 'dirt' | 'wood' | 'tile' | 'road' => {
     if (x > UX) return 'wood';
+    if (x > 33.4 && x < 46.6 && z > -5.7 && z < -2.3) return 'wood';
+    for (const [a, b, c, d] of INTERIORS) if (x > a && x < b && z > c && z < d) return 'wood';
     if (x > CELLAR_X) return 'tile';
     if (x > -14 && x < 14 && z > -70 && z < -40) return (x > 3 && z < -50 && z > -60) ? 'tile' : 'wood';
     if (x > -15 && x < -9 && z > 25.5 && z < 30.5) return 'wood';
@@ -148,6 +153,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   };
   const indoorAt = (x: number, z: number): number => {
     if (x > CELLAR_X) return 1;
+    for (const [a, b, c, d] of INTERIORS) if (x > a && x < b && z > c && z < d) return 1;
     if (x > -14 && x < 14 && z > -70.1 && z < -39.9) return 1;
     if (x > -15 && x < -9 && z > 25.5 && z < 30.5) return 1;
     return 0;
@@ -164,6 +170,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
 export type World = ReturnType<typeof buildWorld>;
 
 function nearClearing(x: number, z: number, pad = 0): boolean {
+  if (newClearing(x, z, pad)) return true;
   if (Math.abs(x) < 5 + pad && z > -32 && z < 76) return true;           // road
   if (Math.abs(x) < 26 + pad && z > -33 && z < 14) return true;          // village
   if (Math.abs(x) < 26 + pad && z > -82 && z <= -30) return true;        // estate
@@ -183,7 +190,7 @@ function buildForest(B: Builder, M: M, opts: WorldOpts) {
     b.rotateZ(0.7 + rnd() * 0.5); b.rotateY(rnd() * Math.PI * 2); b.translate(0, 2.8 + rnd() * 3, 0); br.push(b);
   }
   const deadGeo = mergeGeometries([trunkGeo.clone(), ...br])!;
-  const N = opts.trees;
+  const N = Math.round(opts.trees * 1.2);
   const pine = Math.floor(N * 0.78), dead = N - pine;
   const trunks = new THREE.InstancedMesh(trunkGeo, M.bark, pine);
   const canopy = new THREE.InstancedMesh(canopyGeo, M.leaves, pine);

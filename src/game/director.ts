@@ -76,6 +76,7 @@ export class Director {
           g.say(LINES.gateKey); f['stalkArmed'] = true; g.checkpoint();
           this.after(2.5, () => audio.whisper([g.p.x, 1.4, g.p.z + 2], 0.12));
         } else if (item === 'studyKey') g.toast('A moon sticker on the bow. A child’s room?');
+        else if (item === 'maraRing') { g.toast('Mara’s ring. She was here. She stood at this shelter.'); audio.whisper([g.p.x, 1.4, g.p.z + 1.5], 0.14); g.checkpoint(); }
         else if (item === 'upperKey') { g.toast('“SERVANTS.” The back stairs, behind the kitchen.'); g.checkpoint(); }
         else if (item === 'masterKey') { g.toast('A small silver key. Which door in this house is for a lady?'); g.checkpoint(); }
         else if (item === 'fuse') { g.toast('A heavy ceramic fuse.'); g.checkpoint(); }
@@ -200,6 +201,30 @@ export class Director {
   private zone(id: string) {
     const g = this.g, f = g.flags, p = g.p, B = this.B();
     switch (id) {
+      case 'busShelter': { audio.whisper([p.x + 2, 1.4, p.z], 0.1); break; }
+      case 'bridge': {
+        this.glitch('bridge_lamp', 2.0); audio.drip([p.x, 0.5, p.z + 3]);
+        this.after(2.5, () => { g.watcher.yawFixed = null; g.watcher.show(p.x + 14, p.z - 3, 'stand', 14); audio.whisper([p.x + 12, 1.5, p.z - 3], 0.16); });
+        break;
+      }
+      case 'storeIn': { audio.thump(0.4, 46); this.glitch('store_lamp', 1.4); break; }
+      case 'wrenIn': { g.say([{ who: 'Elias', text: 'A small, tidy room. Someone who lived alone — and listened for a living.', dur: 4.4 }]); break; }
+      case 'campIn': {
+        f['campSeen'] = true; g.checkpoint();
+        g.say([{ who: 'Elias', text: 'Her coat. Her tin cups. She lived here. Weeks, not days.', dur: 3.8 }, { who: 'Elias', text: 'Mara… what were you waiting for?', dur: 3 }]);
+        break;
+      }
+      case 'churchIn': {
+        audio.setSilence(true); this.after(3, () => audio.setSilence(false));
+        this.after(3.4, () => { audio.thump(0.7, 58); this.after(0.6, () => audio.thump(0.6, 52)); });
+        g.child.show(p.x + 7, -6, 'stand', { life: 6, hum: true });
+        break;
+      }
+      case 'graveyard': {
+        this.glitch('grave_lantern', 2.4); audio.whisper([p.x + 2, 1.2, p.z + 2], 0.18);
+        this.after(3, () => { g.watcher.yawFixed = null; g.watcher.show(78.4, 25.5, 'stand', 16); });
+        break;
+      }
       case 'upLanding': {
         this.glitch('u_hall1', 1.8); audio.drip([OX, 2, -50]);
         this.after(2.2, () => { g.watcher.yawFixed = null; g.watcher.show(OX, -44, 'stand', 14); audio.whisper([OX, 1.5, -46], 0.16); });
@@ -394,7 +419,7 @@ export class Director {
         id: 'watcherFar', w: 2, cd: 130, ok: () => out && !!f['villageReached'] && !g.watcher.active, run: () => {
           const fw = g.forward(); const a = (Math.random() - 0.5) * 0.9; const c = Math.cos(a), s = Math.sin(a);
           const dx = fw.x * c - fw.z * s, dz = fw.x * s + fw.z * c; const x = p.x + dx * 27, z = p.z + dz * 27;
-          if (x > -70 && x < 70 && z > -78 && z < 66) g.watcher.show(x, z, 'stand', 20);
+          if (x > -70 && x < 106 && z > -78 && z < 66 && !(x > 33 && x < 47)) g.watcher.show(x, z, 'stand', 20);
         },
       },
       {

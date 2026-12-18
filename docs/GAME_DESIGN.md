@@ -47,6 +47,14 @@ Upper floor: playroom dolls' house (silver key) → Ines's room → jewellery bo
 Cellar door → Breaker panel → Steel door → Tape → Lily's choice.`
 Optional: extra batteries, bandages, journal documents, hiding spots.
 
+## 3b. The village of Merrow's End (optional exploration)
+The main road leads from the car to the village square and the Hale estate. Beyond it:
+- **Bus shelter** (road): where Mara missed her bus; her silver ring.
+- **River** with a single **bridge** east of the square; the east bank holds **St. Alder's church** (parish book, offering box, vestry), the **graveyard** (the Hale plot, Lily's headstone with the time 03:47, a sealed mausoleum) and **Mara's camp** in a farmhouse (field notes that hint at the safe code and teach how to evade the Caretaker).
+- **West path:** the **general store** (ledger, till, shelf) and **Tobias Wren's cottage** (diary describing how the Caretaker senses you).
+- A ring of distant mountains and a larger, denser forest around the map.
+All of it is optional; it rewards exploring with batteries, bandages, lore and a fallback hint for the safe.
+
 ## 4. Threat types
 | Threat | Behaviour | Audio identity | Counterplay |
 |---|---|---|---|

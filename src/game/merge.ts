@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-const CHUNK = 22;
+const CHUNK = 34;
 
 function hasKeep(o: THREE.Object3D, root: THREE.Object3D): boolean {
   for (let p: THREE.Object3D | null = o; p && p !== root.parent; p = p.parent) if (p.userData.keep) return true;
