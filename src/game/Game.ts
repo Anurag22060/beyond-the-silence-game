@@ -37,6 +37,8 @@ export class Game implements GameAPI {
 
   // lights
   private hemi = new THREE.HemisphereLight(0x6f8fb8, 0x0d1210, 0.8);
+  /** faint fill light that rides with the player indoors so nearby surfaces never fall to pure black */
+  private fill = new THREE.PointLight(0x9aa9c0, 0, 9, 1.3);
   private moon = new THREE.DirectionalLight(0x8fb0e0, 0.55);
   private flash = new THREE.SpotLight(0xfff1d0, 0, 32, 0.42, 0.55, 1.4);
   private pool: { light: THREE.PointLight; lamp: Lamp | null }[] = [];
@@ -87,7 +89,7 @@ export class Game implements GameAPI {
     this.scene.background = new THREE.Color(0x14212e);
     this.scene.fog = new THREE.FogExp2(0x14212e, pr.fog);
     this.textures = makeTextures(pr.tex);
-    this.scene.add(this.hemi, this.moon, this.moon.target);
+    this.scene.add(this.hemi, this.fill, this.moon, this.moon.target);
     this.moon.position.set(-30, 50, -20);
     this.camera.add(this.flash); this.flash.position.set(0.12, -0.08, 0); this.flash.target.position.set(0, 0, -5); this.camera.add(this.flash.target);
     this.scene.add(this.camera);
@@ -707,7 +709,10 @@ export class Game implements GameAPI {
     const target = this.world.indoorAt(this.p.x, this.p.z);
     this.indoor += (target - this.indoor) * Math.min(1, dt * 3);
     const i = this.indoor;
-    this.hemi.intensity = 1.55 * (1 - i) + (this.inCellar() ? 1.7 : 1.05) * i;
+    this.hemi.intensity = 1.55 * (1 - i) + (this.inCellar() ? 2.0 : 1.35) * i;
+    this.fill.position.copy(this.camera.position); this.fill.position.y += 0.2;
+    this.fill.color.setHex(this.inCellar() ? 0x86b3ad : 0xb8a58c);
+    this.fill.intensity = (this.inCellar() ? 16 : 11) * i;
     this.moon.intensity = 1.1 * (1 - i);
     this.moon.position.set(this.p.x - 30, 50, this.p.z - 20); this.moon.target.position.set(this.p.x, 0, this.p.z);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -718,6 +723,8 @@ export class Game implements GameAPI {
     audio.setIndoor(i);
     // hemisphere tint shifts toward cold green in the cellar
     this.hemi.color.setHex(this.inCellar() ? 0x7fa6a0 : 0x6f8fb8);
+    // indoors the 'ground' bounce is lighter so ceilings and the undersides of furniture are not pure black
+    this.hemi.groundColor.setRGB(0.05 + 0.19 * i, 0.07 + 0.2 * i, 0.06 + 0.21 * i);
   }
 
   private updateLamps(dt: number) {

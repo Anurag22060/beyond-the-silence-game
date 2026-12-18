@@ -158,6 +158,8 @@ export class Director {
       }
       case 'ascend': g.teleport(0, -67.4, Math.PI, 900); break;
       case 'power': {
+        // the cellar actually lights up, in a staggered, uneasy sequence
+        this.B().lamps.filter(l => l.needsPower).forEach((l, k) => this.after(0.3 + k * 0.45, () => { this.setLamp(l.id, true); l.glitch = 0.5; }));
         g.say(LINES.power); g.setObjective(6); g.checkpoint(); g.shake(0.35);
         this.after(7, () => {
           const door = g.doorById('cellar'); void door;

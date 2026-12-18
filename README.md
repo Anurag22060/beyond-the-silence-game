@@ -13,6 +13,7 @@ See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) for the story, enemies and archit
 | ![Main menu](docs/screenshots/menu.png) | ![The village road](docs/screenshots/village.png) |
 | ![The Caretaker in the Hale house hallway](docs/screenshots/caretaker.png) | ![Touch controls on a phone in landscape](docs/screenshots/mobile.png) |
 | ![The river and bridge to the east bank](docs/screenshots/bridge.png) | ![Inside St. Alder's church](docs/screenshots/church.png) |
+| ![The Hale house hall](docs/screenshots/hall.png) | |
 
 *Screenshots are from headless-browser test runs (software rendering). The phone shot is an emulated 844×390 viewport, not a real device.*
 
