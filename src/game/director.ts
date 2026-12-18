@@ -62,7 +62,7 @@ export class Director {
         break;
       }
       case 'resume': {
-        if (f['houseEntered'] && !f['tapePlayed']) this.after(4, () => this.spawnCaretaker(true));
+        if (f['houseEntered'] && !f['tapePlayed']) this.after(25, () => this.spawnCaretaker(true));
         if (f['lamp:upper_front']) this.setLamp('upper_front', true);
         break;
       }
@@ -165,7 +165,7 @@ export class Director {
     const t = this.g.time; if ((this.cd[id] ?? -1e9) > t) return false; this.cd[id] = t + cd; return true;
   }
 
-  private spawnCaretaker(far = false, node?: string) {
+  spawnCaretaker(far = false, node?: string) {
     const g = this.g; if (g.caretaker.active) return;
     let id = node ?? 'kitchen';
     if (far) {
@@ -216,7 +216,7 @@ export class Director {
         g.setObjective(3); g.checkpoint();
         const st = B.named.statue as THREE.Object3D | undefined; if (st) st.rotation.y = Math.atan2(0 - st.position.x, -40 - st.position.z);
         this.after(8, () => this.stepsOverhead(4));
-        this.after(20, () => this.spawnCaretaker(false, 'kitchen'));
+        this.after(90, () => this.spawnCaretaker(false, 'kitchen'));
         break;
       }
       case 'mirror': {

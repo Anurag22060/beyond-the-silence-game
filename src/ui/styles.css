@@ -155,3 +155,7 @@ kbd { display: inline-block; min-width: 26px; text-align: center; border: 1px so
   .objective { font-size: 13px; top: 10px; } .subtitle { bottom: 4%; font-size: 14px; padding: 5px 12px; }
   .joy { width: 120px; height: 120px; bottom: 6vh; } .tbtn { width: 50px; height: 50px; } .t-interact { width: 72px; height: 72px; }
 }
+
+.lockhint { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); background: rgba(10,14,18,.8); border: 1px solid rgba(255,255,255,.25); padding: 10px 18px; color: #e6edf2; font-size: 14px; letter-spacing: .04em; text-align: center; }
+.lockhint i { display: block; opacity: .65; font-size: 12px; margin-top: 4px; }
+.tip { max-width: 320px; margin: 14px auto 0; font-size: 12px; line-height: 1.45; opacity: .65; text-align: center; }

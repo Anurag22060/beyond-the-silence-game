@@ -97,7 +97,7 @@ export class Caretaker {
   attackT = 0;
   /** Set by the game: cellar nodes become walkable once the power is on. */
   enabledNode: (n: WP) => boolean = () => true;
-  speeds = { patrol: 1.45, investigate: 2.2, chase: 3.85, search: 1.9 };
+  speeds = { patrol: 1.45, investigate: 2.2, chase: 3.5, search: 1.9 };
 
   constructor(private nav: Nav, private col: Collision, private doors: Door[], private hideSpots: HideSpot[], m: M, private scene: THREE.Scene) {
     this.rig = buildCaretaker(m);
@@ -172,12 +172,12 @@ export class Caretaker {
     const los = !this.col.blocked(this.pos.x, this.pos.z, p.x, p.z, false);
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     const cosA = (dx * fx + dz * fz) / dist;
-    let range = 13 * (p.crouch ? 0.55 : 1) * (p.hidden ? 0.16 : 1) * (0.5 + 0.5 * p.light) * (p.flashlight ? 1.2 : 1) * (p.running ? 1.15 : 1);
+    let range = 9.5 * (p.crouch ? 0.55 : 1) * (p.hidden ? 0.16 : 1) * (0.5 + 0.5 * p.light) * (p.flashlight ? 1.2 : 1) * (p.running ? 1.15 : 1);
     if (this.state === 'chase') range *= 1.4;
     const near = dist < (p.hidden ? 0.9 : 2.1) && los;
     const inCone = cosA > (this.state === 'chase' ? -0.2 : 0.35);
     const seen = los && (near || (inCone && dist < range));
-    if (seen) this.awareness = Math.min(1, this.awareness + dt * (0.45 + 2.4 * (1 - Math.min(1, dist / range))) * (near ? 3 : 1));
+    if (seen) this.awareness = Math.min(1, this.awareness + dt * 0.75 * (0.45 + 2.4 * (1 - Math.min(1, dist / range))) * (near ? 3 : 1));
     else this.awareness = Math.max(0, this.awareness - dt * 0.3);
     if (this.state !== 'chase' && this.state !== 'attack' && this.awareness >= 1) {
       this.lastKnown = { x: p.x, z: p.z }; this.loseTimer = 0; this.checking = null;

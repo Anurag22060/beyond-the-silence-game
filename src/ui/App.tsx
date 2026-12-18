@@ -7,14 +7,8 @@ import { Hud } from './Hud';
 import { Overlays } from './Overlays';
 import { SettingsPanel } from './Settings';
 import { TouchControls } from './Touch';
+import { tryFullscreen, isFullscreen } from './fs';
 
-function tryFullscreen() {
-  const el: any = document.documentElement;
-  try {
-    (el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.())?.catch?.(() => { });
-    (screen.orientation as any)?.lock?.('landscape')?.catch?.(() => { });
-  } catch { /* unsupported (e.g. iPhone Safari) */ }
-}
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -38,12 +32,26 @@ export function App() {
       {screen === 'chapters' && <Chapters />}
       {screen === 'credits' && <Credits />}
       {screen === 'intro' && <Intro />}
-      <OrientationHint />
+      <OrientationHint /><FullscreenGuard />
     </div>
   );
 }
 
 function Grain() { return <div className="grain" aria-hidden />; }
+
+/** On iPad a swipe-down leaves fullscreen. Pause so stray touches do not hurt, and offer a one-tap return. */
+function FullscreenGuard() {
+  useEffect(() => {
+    const f = () => {
+      const s = ui.get();
+      if (s.touch && !isFullscreen() && s.screen === "playing" && s.overlay === "none") game.openPause();
+    };
+    document.addEventListener("fullscreenchange", f);
+    document.addEventListener("webkitfullscreenchange", f);
+    return () => { document.removeEventListener("fullscreenchange", f); document.removeEventListener("webkitfullscreenchange", f); };
+  }, []);
+  return null;
+}
 
 function OrientationHint() {
   const touch = useUI(s => s.touch);

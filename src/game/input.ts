@@ -9,6 +9,7 @@ export class Input {
   moveX = 0; moveY = 0;           // analog from joystick/gamepad (y = forward)
   lookX = 0; lookY = 0;           // accumulated look delta (radians-ish pixels)
   locked = false;
+  dragging = false;               // fallback look: hold the mouse button / touchpad click and drag
   onLockLost: (() => void) | null = null;
   onPause: (() => void) | null = null;
   private el: HTMLElement | null = null;
@@ -20,6 +21,8 @@ export class Input {
     window.addEventListener('keydown', this.kd);
     window.addEventListener('keyup', this.ku);
     window.addEventListener('mousemove', this.mm);
+    window.addEventListener('mousedown', this.md);
+    window.addEventListener('mouseup', () => { this.dragging = false; });
     document.addEventListener('pointerlockchange', this.plc);
     window.addEventListener('blur', () => this.held.clear());
   }
@@ -45,8 +48,16 @@ export class Input {
     if (a) this.held.delete(a);
   };
   private mm = (e: MouseEvent) => {
-    if (!this.locked || !this.enabled) return;
+    if (!this.enabled || ui.get().touch) return;
+    // pointer lock gives raw deltas; if the browser refused the lock, dragging still lets you look around
+    if (!this.locked && !this.dragging) return;
     this.lookX += e.movementX; this.lookY += e.movementY;
+  };
+  private md = (e: MouseEvent) => {
+    if (!this.enabled || ui.get().touch || ui.get().overlay !== "none") return;
+    this.dragging = true;
+    if (!this.locked) this.lock();   // a click is a user gesture, so the browser will allow the lock now
+    void e;
   };
   private plc = () => {
     const was = this.locked;

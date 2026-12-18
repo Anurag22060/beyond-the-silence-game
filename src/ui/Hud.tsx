@@ -7,6 +7,7 @@ import { game } from '../game/Game';
 export function Hud() {
   const overlay = useUI(s => s.overlay);
   const prompt = useUI(s => s.prompt);
+  const lockHint = useUI(s => s.lockHint);
   const touch = useUI(s => s.touch);
   const keys = useUI(s => s.settings.keys);
   const objective = useUI(s => s.objective);
@@ -39,6 +40,7 @@ export function Hud() {
         <div className="prompt">{!touch && <kbd>{keyName(keys.interact)}</kbd>}{prompt}</div>
       )}
       {objective && <div key={objective} className="objective"><span>OBJECTIVE</span>{objective}</div>}
+      {lockHint && !touch && <div className="lockhint">Click anywhere to capture the mouse <i>(or hold the button and drag to look)</i></div>}
       {toast && <div className="toast">{toast}</div>}
       {sub && subsOn && <div key={sub.id} className="subtitle"><b>{sub.speaker}</b> {sub.text}</div>}
       {hidden && <div className="hidden-note">You are hiding. Stay still. <i>{touch ? 'Tap the button to leave.' : `Press ${keyName(keys.interact)} to leave.`}</i></div>}

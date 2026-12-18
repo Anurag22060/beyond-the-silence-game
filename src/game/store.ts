@@ -50,6 +50,7 @@ export interface UIState {
   fps: number;
   loadingText: string;
   checkpointFlash: number;
+  lockHint: boolean;   // desktop: mouse not captured yet
   fade: number;        // 0..1 black overlay
   fadeSlow: boolean;
   noiseLevel: number;  // 0..1 shown as a small ear icon
@@ -91,7 +92,7 @@ let state: UIState = {
   prompt: '', objective: '', subtitle: null, toast: '',
   health: 100, stamina: 100, battery: 100, flashlightOn: false, hasFlashlight: false,
   hidden: false, danger: 0, awareness: 0, inventory: [], journal: [], docId: null, invSelected: null,
-  fps: 60, loadingText: '', checkpointFlash: 0, fade: 0, fadeSlow: false, noiseLevel: 0,
+  fps: 60, loadingText: '', checkpointFlash: 0, lockHint: false, fade: 0, fadeSlow: false, noiseLevel: 0,
   chapterTitle: null, choiceId: null, deathText: '', endingFlag: '', captionBars: false, hurt: 0, flash: 0, qualityEff: 'medium',
 };
 

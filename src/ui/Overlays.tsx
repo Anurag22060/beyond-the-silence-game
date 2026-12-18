@@ -4,6 +4,7 @@ import { ui, useUI } from '../game/store';
 import { DOCS, ITEMS } from '../game/data';
 import { SettingsPanel } from './Settings';
 import { audio } from '../game/audio';
+import { tryFullscreen, isStandalone } from './fs';
 
 export function Overlays() {
   const o = useUI(s => s.overlay);
@@ -119,10 +120,11 @@ function Pause() {
   return (
     <div className="panel pause">
       <h2>Paused</h2>
-      <button className="menu-item" onClick={() => game.closeOverlay()}>Resume</button>
+      <button className="menu-item" onClick={() => { if (ui.get().touch) tryFullscreen(); game.closeOverlay(); }}>Resume</button>
       <button className="menu-item" onClick={() => setView('settings')}>Settings</button>
       <button className="menu-item" onClick={() => { game.checkpoint(); game.toast('Progress saved.'); game.closeOverlay(); }}>Save here</button>
       <button className="menu-item" onClick={() => game.exitToMenu()}>Quit to menu</button>
+      {ui.get().touch && !isStandalone() && <p className="tip">Swipe-down keeps leaving fullscreen? In Safari tap Share → <b>Add to Home Screen</b>, then open the game from the icon. It then runs fullscreen with no swipe-out.</p>}
     </div>
   );
 }

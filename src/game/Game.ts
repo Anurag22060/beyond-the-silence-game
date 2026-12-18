@@ -176,7 +176,17 @@ export class Game implements GameAPI {
     this.nav = new Nav(B.waypoints, B.links, B.col);
     this.caretaker = new Caretaker(this.nav, B.col, B.doors, B.hideSpots, this.world.M, this.scene);
     this.caretaker.enabledNode = n => n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
-    this.caretaker.onCaught = () => this.die('caretaker');
+    this.caretaker.onCaught = () => {
+      // Mercy: the first two grabs wound and shake him off; he withdraws for a long breather. The third is fatal.
+      this.catches++;
+      if (this.catches <= 2 && this.p.health > 45) {
+        this.hurt(45, 'caretaker-mercy');
+        this.p.stamina = Math.max(this.p.stamina, 60);
+        this.toast(this.catches === 1 ? 'He let go. Get away. Do not be found again.' : 'He lets go again. One more and it is over.');
+        this.caretaker.despawn(); audio.setChase(false);
+        this.director.after(70, () => { if (this.playing) this.director.spawnCaretaker(true); });
+      } else this.die('caretaker');
+    };
     this.caretaker.onStateChange = (s, prev) => {
       if (s === 'chase') { audio.stinger(0.8); audio.growl([this.caretaker.pos.x, 1.2, this.caretaker.pos.z], 0.9); audio.setChase(true); this.director.noteMajor(); }
       if (prev === 'chase' && s !== 'attack') { audio.setChase(false); this.director.noteMajor(); }
@@ -218,7 +228,9 @@ export class Game implements GameAPI {
     } catch { return false; }
   }
 
+  private catches = 0;
   private beginPlay() {
+    this.catches = 0;
     this.playing = true; this.dying = 0; this.time = 0;
     ui.set({ screen: 'playing', overlay: 'none', fade: 0, prompt: '' });
     audio.init(); audio.resume(); this.applyAudioSettings();
@@ -512,7 +524,10 @@ export class Game implements GameAPI {
       this.caretaker.update(dt, this.playerView(), this.time);
       return;
     }
+    // slow recovery up to 60% while nothing is hunting you (bandages restore the rest)
+    if (this.p.health < 60 && !this.dying && this.caretaker.state !== 'chase' && this.caretaker.state !== 'attack') { this.p.health = Math.min(60, this.p.health + dt * 0.8); ui.set({ health: Math.round(this.p.health) }); }
     // ---------- look ----------
+    { const need = !ui.get().touch && !input.locked && ui.get().overlay === 'none'; if (need !== ui.get().lockHint) ui.set({ lockHint: need }); }
     const look = input.consumeLook();
     const s = ui.get().settings;
     const sens = 0.0021 * s.sensitivity * (ui.get().touch ? 1.15 : 1);
