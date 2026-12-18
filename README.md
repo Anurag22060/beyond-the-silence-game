@@ -13,7 +13,7 @@ See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) for the story, enemies and archit
 | ![Main menu](docs/screenshots/menu.png) | ![The village road](docs/screenshots/village.png) |
 | ![The Caretaker in the Hale house hallway](docs/screenshots/caretaker.png) | ![Touch controls on a phone in landscape](docs/screenshots/mobile.png) |
 | ![The river and bridge to the east bank](docs/screenshots/bridge.png) | ![Inside St. Alder's church](docs/screenshots/church.png) |
-| ![The Hale house hall](docs/screenshots/hall.png) | |
+| ![The Hale house hall](docs/screenshots/hall.png) | ![The Hollow in the Chapter 2 sorting hall](docs/screenshots/hollow.png) |
 
 *Screenshots are from headless-browser test runs (software rendering). The phone shot is an emulated 844×390 viewport, not a real device.*
 
@@ -57,6 +57,7 @@ Hide only after you have broken line of sight — if he sees you go in, he will 
 Verified in headless Microsoft Edge (software rendering) with scripted tests:
 - ✔ Upper floor (kitchen back stairs, 6 rooms, 28 patrol nodes): nodes valid, the Caretaker climbs/descends and patrols both floors, stair teleports verified.
 - ✔ Larger village: river (only crossable by the bridge), east bank with church, graveyard and Mara's camp, west path to the general store and Wren's cottage, bus shelter. Collisions, doors and all 16 new interactables verified; about 84-420 draw calls depending on the view.
+- ✔ Chapter Two (facility, 29 patrol nodes all reachable, the Hollow's hearing radii, three relays, tone broadcasts, lift, chapter end) via scripted run; zero console errors. Balance and feel of the Hollow are untested by a human.
 - ✔ Full Chapter One critical path (all puzzles, doors, keys, safe code, power, tape, choice, chapter end) with zero console errors.
 - ✔ Save/continue, death/retry, inventory & item combination, hiding enter/exit, door collision, movement speeds.
 - ✔ Caretaker navigation: graph is fully connected; he reaches a stationary player in every room through closed doors (4–10 s).
@@ -69,7 +70,7 @@ Verified in headless Microsoft Edge (software rendering) with scripted tests:
 
 ## Known limitations
 - Characters and props are stylised procedural models, not high-fidelity GLB art; visuals are atmospheric but not photoreal.
-- Only Chapter One exists; **The Hollow** and the vehicle are not implemented. Chapters 2–5 in the menu are marked "In development".
+- Chapters One and Two exist. Chapters 3–5 and the vehicle section are not implemented and are marked "In development" in the menu.
 - Voices are subtitles + synthesised garbled radio/phone audio; there is no recorded voice acting.
 - The Lost Child guides but does not yet *mislead*. The Caretaker only hunts inside the Hale house; the village is explored without him (the Watcher and Lily haunt it).
 - The distant mountain ring is a backdrop that I could not confirm is visible through the fog in my test renders.

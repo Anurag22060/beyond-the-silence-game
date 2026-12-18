@@ -159,6 +159,16 @@ function Choice() {
 
 function ChapterEnd() {
   const hand = useUI(s => s.endingFlag) === 'take';
+  const chapterNo = useUI(s => s.chapterNo);
+  if (chapterNo === 2) return (
+    <div className="chapter-end">
+      <p className="muted">END OF CHAPTER TWO</p>
+      <h1>THE LISTENING ROOMS</h1>
+      <p className="cliff">The lift carries you down. The numbers on the panel stop making sense. Somewhere below, in your own voice, something says your name — and it sounds so patient.</p>
+      <p className="muted">Chapter Three — “The Forest Has Eyes” — is in development.</p>
+      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+    </div>
+  );
   return (
     <div className="chapter-end">
       <p className="muted">END OF CHAPTER ONE</p>
@@ -166,8 +176,8 @@ function ChapterEnd() {
       <p className="cliff">{hand
         ? 'Her fingers are cold as the stairwell. Below the steel door, something that has been listening for thirty years finally hears your name.'
         : 'You step back. Lily smiles as though she expected it. Behind the hatch, patient and slow, something begins to count.'}</p>
-      <p className="muted">Chapter Two — “The House That Remembers” — is in development.</p>
-      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+      <button className="btn big" onClick={() => game.newGame(2)}>Continue to Chapter Two</button>
+      <button className="btn ghost" onClick={() => game.exitToMenu()}>Return to menu</button>
     </div>
   );
 }

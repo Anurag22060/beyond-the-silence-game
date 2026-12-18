@@ -1,4 +1,4 @@
-# BEYOND THE SILENCE — Game Design Document (v0.1)
+# BEYOND THE SILENCE — Game Design Document (v0.2)
 
 *Some secrets should never be uncovered.*
 
@@ -6,7 +6,7 @@
 A first-person, story-driven survival horror game that runs in any modern browser. The loop is
 **Explore → Investigate → Discover → Solve → Encounter horror → Escape → Uncover the truth.**
 There is **no shooting**. The player survives by listening, hiding, reading the environment and
-solving puzzles. Chapter One is the polished, fully playable slice; Chapters 2–5 are designed but not built.
+solving puzzles. Chapter One is the polished, fully playable slice; Chapter Two is also playable; Chapters 3–5 are designed but not built.
 
 ## 2. Story bible
 
@@ -34,9 +34,9 @@ She went underground to take someone's place. Her message on the tape is both a 
 | # | Title | Status |
 |---|-------|--------|
 | 1 | The Arrival | **Playable** — forest road, village, lodge, estate gate, Hale house (ground floor + upper floor), cellar, tape, ending choice |
-| 2 | The House That Remembers | Designed (upper floor, Caretaker's history) |
+| 2 | The Listening Rooms | **Playable** — underground facility: lift lobby, decontamination, sorting hall, records, control room, listening gallery; **The Hollow** |
 | 3 | The Forest Has Eyes | Designed (deep forest, Watcher encounters, vehicle section) |
-| 4 | Beneath the Silence | Designed (facility; **The Hollow**) |
+| 4 | The House That Remembers | Designed (Caretaker's history) |
 | 5 | The Truth | Designed (decisions, multiple endings) |
 
 ### Chapter 1 critical path
@@ -61,7 +61,7 @@ All of it is optional; it rewards exploring with batteries, bandages, lore and a
 | **The Caretaker** | Full state machine: *Idle → Patrol → Investigate → Chase → Lose → Search → Attack → return to Patrol*. Hears footsteps/doors/items by radius (walls muffle), sees by distance × cone × light × crouch × flashlight × hiding. Opens doors, checks hiding places, sometimes relocates out of sight. Awareness meter (eye icon) is shown to keep it fair. | Heavy wet footsteps, low breathing drone, growl | Crouch, break line of sight, close doors, hide **after** losing him (if he saw you hide, he comes straight for you) |
 | **The Watcher** | Stands in the distance, in windows and mirrors; vanishes if stared at. In *stalk* mode it only moves when you are not looking (and is repelled by the flashlight beam). Contact = damage. | Whispers, thump | Keep eyes on it, shine the flashlight |
 | **Lily, the Lost Child** | Appears, hums a music-box lullaby, runs across yards, points toward objectives, and delivers one scripted jump scare. | Music box, giggle | Mostly guidance; the scare is one-off |
-| **The Hollow** | *Not implemented* (planned for Chapter 4). | — | — |
+| **The Hollow** | Chapter 2 only. Blind: it hunts by sound alone. Hearing radius depends on your movement (still ~1.3 m, crouch-walk 1.8 m, walk 3.6 m, run 7 m, hidden 0.7 m). It investigates noise (including the relays you reset), then searches the area. | Low 54 Hz presence hum, head-twitch clicks | Stand still, crouch-walk, throw noise away from you via the control-room tone broadcasts |
 
 ## 5. Horror direction
 - Scripted beats (phone ringing in the study, front door slam, mirror, toy-chest scare, the "fake safe moment" after the safe opens, chase in the cellar).
@@ -94,3 +94,7 @@ No third-party assets. Everything is generated:
 
 *Upgrade path:* swap procedural models for optimised GLB files (Draco/meshopt + KTX2 textures) and recorded audio when
 a licensed asset pack is chosen; the loaders are the only missing piece.
+
+
+## 6b. Chapter 2 — The Listening Rooms
+Elias takes the lift down. The lift is dead: reset three relays (decontamination, records, control). Each relay is loud and draws the Hollow. Control-room tone broadcasts (decontamination, records, gallery speakers) lure it away, with a cooldown. After relay 3 the lift works; calling it ends the chapter. Catches follow the same mercy rule as the Caretaker (two survivable grabs, the third is fatal).

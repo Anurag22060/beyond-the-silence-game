@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Game } from './Game';
 import { audio } from './audio';
-import { LINES } from './data';
+import { LINES, LINES2 } from './data';
+import { SPEAKERS } from './facility';
 import { ui } from './store';
 import { CELLAR_X } from './world';
 import { OX } from './upper';
@@ -51,6 +52,40 @@ export class Director {
   handle(name: string, ...a: any[]) {
     const g = this.g, B = this.B(), f = g.flags;
     switch (name) {
+      case 'start2': {
+        g.say(LINES2.start); g.checkpoint();
+        this.after(1.2, () => audio.thump(0.5, 40));
+        this.after(9, () => g.toast('Crouch (C) to move quietly. Sprinting and relays are loud.'));
+        break;
+      }
+      case 'relay': {
+        const n = ['relay1', 'relay2', 'relay3'].filter(k => f[k]).length;
+        g.say(LINES2.relay(n)); this.noteMajor(); g.shake(0.3);
+        if (n >= 3) {
+          f['liftPowered'] = true; g.setObjective(2); g.checkpoint(); audio.powerOn();
+          this.glitch('f_g_red', 3); this.glitch('f_g_red2', 3);
+        } else { g.toast('Relay ' + n + ' of 3 restored.'); g.checkpoint(); }
+        if (g.caretaker.active && g.caretaker.state !== 'chase') g.caretaker.hearNoise(g.p.x, g.p.z, 40);
+        break;
+      }
+      case 'cast': {
+        const which = a[0] as 'dec' | 'rec' | 'gal'; const sp = SPEAKERS[which];
+        f['castCool'] = g.time + 25; audio.garbledVoice(3.2, [sp.x, 2.2, sp.z]); audio.electrical([sp.x, 2.3, sp.z]);
+        g.toast('Tone broadcast. Something stirs.');
+        this.after(0.8, () => { if (g.caretaker.active && g.caretaker.state !== 'chase') { g.caretaker.hearNoise(sp.x, sp.z, 90); } });
+        break;
+      }
+      case 'liftCall': {
+        if (f['lift']) break; f['lift'] = true;
+        audio.setChase(false); if (g.caretaker.active) g.caretaker.despawn();
+        audio.metalDoor([300, 1.2, -83]); g.say(LINES2.lift); g.checkpoint();
+        this.after(7, () => {
+          f['chapter2Complete'] = true; g.checkpoint();
+          ui.set({ overlay: 'none', fade: 1, fadeSlow: true }); audio.thump(0.8, 36); audio.stinger(0.9);
+          window.setTimeout(() => { audio.setSilence(true); ui.set({ overlay: 'chapterEnd' }); document.exitPointerLock?.(); }, 3200);
+        });
+        break;
+      }
       case 'start': {
         g.say(LINES.intro);
         this.after(9.5, () => {
@@ -65,6 +100,7 @@ export class Director {
       case 'resume': {
         if (f['houseEntered'] && !f['tapePlayed']) this.after(25, () => this.spawnCaretaker(true));
         if (f['lamp:upper_front']) this.setLamp('upper_front', true);
+        if (f['chapter'] === 2 && f['caretakerSpawned'] && !f['lift']) this.after(12, () => this.spawnCaretaker(true));
         break;
       }
       case 'pickup': {
@@ -192,7 +228,10 @@ export class Director {
   spawnCaretaker(far = false, node?: string) {
     const g = this.g; if (g.caretaker.active) return;
     let id = node ?? 'kitchen';
-    if (far) {
+    if (g.flags['chapter'] === 2) {
+      const cands = g.nav.nodes.filter(n => n.area === 'facility' && Math.hypot(n.x - g.p.x, n.z - g.p.z) > 22);
+      id = cands.length ? cands[Math.floor(Math.random() * cands.length)].id : 'f_gal4';
+    } else if (far) {
       const p = g.p; const cands = g.nav.nodes.filter(n => n.area === 'house' && !n.id.startsWith('d') && Math.hypot(n.x - p.x, n.z - p.z) > 16);
       if (cands.length) id = cands[Math.floor(Math.random() * cands.length)].id;
     }
@@ -203,6 +242,15 @@ export class Director {
   private zone(id: string) {
     const g = this.g, f = g.flags, p = g.p, B = this.B();
     switch (id) {
+      case 'fHub': {
+        g.say(LINES2.hub); g.setObjective(1); g.checkpoint(); this.glitch('f_h1', 1.8);
+        this.after(14, () => { if (!g.caretaker.active) { g.caretaker.spawn('f_gal4'); f['caretakerSpawned'] = true; audio.thump(0.5, 38); } });
+        break;
+      }
+      case 'fDecon': g.say(LINES2.decon); break;
+      case 'fRecords': g.say(LINES2.records); this.glitch('f_r1', 1.6); break;
+      case 'fControl': g.say(LINES2.control); break;
+      case 'fGallery': g.say(LINES2.gallery); this.glitch('f_g_red', 2); audio.drip([300, 2.5, -70]); break;
       case 'busShelter': { audio.whisper([p.x + 2, 1.4, p.z], 0.1); break; }
       case 'bridge': {
         this.glitch('bridge_lamp', 2.0); audio.drip([p.x, 0.5, p.z + 3]);
@@ -399,7 +447,7 @@ export class Director {
 
   private pool(): RandomEvt[] {
     const g = this.g, p = g.p, B = this.B(), f = g.flags;
-    const inH = g.inHouse(), inC = g.inCellar(), out = !inH && !inC;
+    const inH = g.inHouse(), inF = g.inFacility(), inC = g.inCellar() || inF, out = !inH && !inC;
     const t = g.time;
     return [
       {
@@ -440,7 +488,7 @@ export class Director {
       },
       {
         id: 'distantThump', w: 2, cd: 80, ok: () => (inH || inC) && t > 60, run: () => {
-          const x = p.x + (Math.random() - 0.5) * 24, z = p.z + (Math.random() - 0.5) * 24; audio.fall([x, 0.5, z]); g.noise(x, z, 18);
+          const x = p.x + (Math.random() - 0.5) * 24, z = p.z + (Math.random() - 0.5) * 24; audio.fall([x, 0.5, z]); if (!inF) g.noise(x, z, 18);
         },
       },
       { id: 'cry', w: 1.5, cd: 120, ok: () => out && t > 40, run: () => { const [x, z] = this.behind(-30, 10); audio.cry([x, 1, z]); } },

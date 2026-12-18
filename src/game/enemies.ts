@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Collision } from './collision';
-import { buildCaretaker, buildChild, buildWatcher, M, Rig } from './models';
+import { buildCaretaker, buildChild, buildHollow, buildWatcher, M, Rig } from './models';
 import type { WP, HideSpot } from './types';
 import type { Door } from './builder';
 import { audio, Emitter } from './audio';
@@ -98,6 +98,16 @@ export class Caretaker {
   /** Set by the game: cellar nodes become walkable once the power is on. */
   enabledNode: (n: WP) => boolean = () => true;
   speeds = { patrol: 1.45, investigate: 2.2, chase: 3.5, search: 1.9 };
+  /** Chapter 2: the Hollow is this same agent with a different body, no eyes and a long memory for sound. */
+  blind = false;
+  private presenceHz = 82;
+  setHollow(m: M) {
+    this.scene.remove(this.rig.root);
+    this.rig = buildHollow(m); this.rig.root.visible = this.state !== 'dormant';
+    this.rig.parts.hip.add(this.light); this.light.color.setHex(0x9fb4c8); this.light.position.set(0, 0.6, 0.3);
+    this.scene.add(this.rig.root);
+    this.blind = true; this.presenceHz = 54; this.speeds = { patrol: 1.2, investigate: 2.4, chase: 4.0, search: 1.7 };
+  }
 
   constructor(private nav: Nav, private col: Collision, private doors: Door[], private hideSpots: HideSpot[], m: M, private scene: THREE.Scene) {
     this.rig = buildCaretaker(m);
@@ -111,7 +121,7 @@ export class Caretaker {
     const n = this.nav.byId.get(nodeId)!;
     this.pos.set(n.x, 0, n.z); this.rig.root.visible = true; this.light.intensity = 5;
     this.setState('idle'); this.timer = 2;
-    if (audio.ready) this.presence = audio.presenceLoop([n.x, 1.2, n.z], 82, 0.12);
+    if (audio.ready) this.presence = audio.presenceLoop([n.x, 1.2, n.z], this.presenceHz, 0.12);
   }
   despawn() {
     this.rig.root.visible = false; this.state = 'dormant'; this.presence?.stop(); this.presence = null; this.light.intensity = 0;
@@ -175,7 +185,9 @@ export class Caretaker {
     const cosA = (dx * fx + dz * fz) / dist;
     let range = 9.5 * (p.crouch ? 0.55 : 1) * (p.hidden ? 0.16 : 1) * (0.5 + 0.5 * p.light) * (p.flashlight ? 1.2 : 1) * (p.running ? 1.15 : 1);
     if (this.state === 'chase') range *= 1.4;
-    const near = dist < (p.hidden ? 0.9 : 2.1) && los;
+    // blind: it hunts by sound. Distance at which it 'hears' you depends on how loud you are being.
+    const near = dist < (this.blind ? (p.hidden ? 0.7 : p.moving ? (p.crouch ? 1.8 : p.running ? 7 : 3.6) : 1.3) : (p.hidden ? 0.9 : 2.1)) && los;
+    if (this.blind) range = 1;
     const inCone = cosA > (this.state === 'chase' ? -0.2 : 0.35);
     const seen = los && (near || (inCone && dist < range));
     if (seen) this.awareness = Math.min(1, this.awareness + dt * 0.75 * (0.45 + 2.4 * (1 - Math.min(1, dist / range))) * (near ? 3 : 1));
@@ -281,7 +293,7 @@ export class Caretaker {
       this.stride += dt * this.speed * 0.85;
       if (this.stride > 1) {
         this.stride = 0;
-        const pd = dist; if (pd < 32) audio.footstep(this.pos.x > 80 && this.pos.x < 150 ? 'tile' : 'wood', Math.min(1, 14 / (pd + 4)), [this.pos.x, 0.1, this.pos.z], true);
+        const pd = dist; if (pd < 32) audio.footstep((this.pos.x > 80 && this.pos.x < 150) || this.pos.x > 250 ? 'tile' : 'wood', Math.min(1, 14 / (pd + 4)), [this.pos.x, 0.1, this.pos.z], true);
       }
     }
     this.presence?.setPos(this.pos.x, 1.2, this.pos.z);
@@ -308,7 +320,7 @@ export class Caretaker {
     this.timer = 1.5 + Math.random() * 1.5;
   }
   private pickPatrol() {
-    const rooms = this.nav.nodes.filter(n => this.enabledNode(n) && (n.area === 'house' || n.area === 'upper') && !n.id.startsWith('d') && !n.id.startsWith('u_d') && n.id !== 'stairTop' && n.id !== 'kStairIn' && !this.visited.includes(n.id));
+    const rooms = this.nav.nodes.filter(n => this.enabledNode(n) && (n.area === 'house' || n.area === 'upper' || n.area === 'facility') && !n.id.startsWith('d') && !n.id.startsWith('u_d') && n.id !== 'stairTop' && n.id !== 'kStairIn' && !this.visited.includes(n.id));
     if (!rooms.length) this.visited = [];
     const pool = rooms.length ? rooms : this.nav.nodes.filter(n => n.area === 'house' && !n.id.startsWith('d'));
     const n = pool[Math.floor(Math.random() * pool.length)];

@@ -43,7 +43,7 @@ export interface Lamp {
   outdoor: boolean;
 }
 
-export interface WP { id: string; x: number; z: number; area: 'house' | 'cellar' | 'upper'; cellar?: boolean }
+export interface WP { id: string; x: number; z: number; area: 'house' | 'cellar' | 'upper' | 'facility'; cellar?: boolean }
 
 export interface Zone { id: string; minX: number; maxX: number; minZ: number; maxZ: number; fired: boolean; once: boolean }
 

@@ -7,6 +7,7 @@ import type { GameAPI } from './types';
 import { buildHouse } from './house';
 import { buildCellar } from './cellar';
 import { buildUpper, UPPER_X as UX } from './upper';
+import { buildFacility, FAC_X } from './facility';
 import { buildVillage2, buildMountains, newClearing, INTERIORS } from './village2';
 import { audio } from './audio';
 import { mergeStatic } from './merge';
@@ -109,6 +110,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   buildHouse(B, M, G, T);
   buildCellar(B, M, G, T);
   buildUpper(B, M, G, T);
+  buildFacility(B, M, G, T);
   buildVillage2(B, M, G);
   buildMountains(B);
 
@@ -141,6 +143,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   B.zone('tapeRoom', CELLAR_X + 14, CELLAR_X + 26, -47, -33);
 
   const surfaceAt = (x: number, z: number): 'dirt' | 'wood' | 'tile' | 'road' => {
+    if (x > FAC_X) return 'tile';
     if (x > UX) return 'wood';
     if (x > 33.4 && x < 46.6 && z > -5.7 && z < -2.3) return 'wood';
     for (const [a, b, c, d] of INTERIORS) if (x > a && x < b && z > c && z < d) return 'wood';

@@ -100,6 +100,30 @@ export const DOCS: Record<string, DocDef> = {
     id: 'mausoleum', title: 'Mausoleum — Iron Door',
     body: `SEALED BY ORDER OF THE BOARD, 1993.\n\nThe lock is new. The hinges are oiled.\n\nFrom inside, very faintly, something taps the door twice. Then waits. Then taps once more, the way you answer a knock.\n\n(This door will not open yet.)`,
   },
+  f_welcome: {
+    id: 'f_welcome', title: 'Sign — Sub-Level 2',
+    body: `LISTENING FACILITY — SUB-LEVEL 2\n\nAUTHORISED PERSONNEL ONLY.\n\nSPEAK ONLY WHEN ADDRESSED.\nTHE FACILITY DOES NOT ECHO.\nWHATEVER YOU SAY HERE IS KEPT.\n\nSomeone has scratched a line under the last sentence, very deep, again and again.`,
+  },
+  f_decon: {
+    id: 'f_decon', title: 'Decontamination Notice',
+    body: `ALL STAFF: remove shoes, jewellery and watches. Metal rings against the pipes.\n\nReset relay 1 after every shift change. The relay hums at 54 Hz. DO NOT stand beside it.\n\n(Below, in pencil: "It hums because it is calling them.")`,
+  },
+  f_subject: {
+    id: 'f_subject', title: 'Subject File — E.V.',
+    body: `SUBJECT E.V.   AGE 3\nRESPONSE INDEX: 0.98\n\nThe chamber was silent for eleven minutes after the subject cried. The silence is not an absence. Staff report nausea, tinnitus, and in four cases permanent loss of speech.\n\nRECOMMENDATION: retain subject indefinitely.\n\nADDENDUM, 14 March: subject removed from the facility by nurse R. Vance. Unsanctioned. RETRIEVAL AUTHORISED. Use the groundskeeper; he knows the house.`,
+  },
+  f_hollow: {
+    id: 'f_hollow', title: 'Memo — Staff Condition “Hollow”',
+    body: `Personnel who have "answered" the chamber more than twice develop the following: loss of speech, loss of sight, hearing extended well beyond normal range.\n\nThey do not respond to light. They respond to sound. A heartbeat, a footstep, a held breath released too quickly.\n\nGuidance: STAY STILL when one stops. Walk slowly or crouch to pass. Sudden noise draws them. Do not attempt to speak to them. They remember speech, and the memory hurts them.`,
+  },
+  f_mara: {
+    id: 'f_mara', title: 'Mara — Control Room Note',
+    body: `Day 90.\n\nI worked out the broadcast panel. A tone in one room pulls them there. Use it to get past, not to get ahead: they learn.\n\nThe relays are loud. Do them one at a time and then be still.\n\nThe lift at the end of the Gallery goes to Level 3. That is where he is. That is where I am.\n\nI left the emergency lamps on for you.\n\n— M.`,
+  },
+  f_lift: {
+    id: 'f_lift', title: 'Lift B — Plaque',
+    body: `LIFT B — LEVEL 3: THE CHAMBER\n\nBOARD PERSONNEL ONLY.\n\nScratched beneath, fresh:\n\n“ELI — IF YOU HEAR YOUR OWN VOICE DOWN THERE, THAT IS NOT YOU.”`,
+  },
   hale_notes: {
     id: 'hale_notes', title: 'Dr. Hale — Research Notes',
     body: `CHAMBER LOG, vol. 3\n\nSession 14. Subject: the boy (E.V., age 3). Stimulus: a child’s cry, recorded, played into the grate.\n\nThe chamber answered in the boy’s own voice. Then it went silent for eleven minutes. The instruments recorded no sound at all, and no sound is not zero — it is a pressure. It is something holding its breath.\n\nThe Board is pleased. I am not.\n\nMargin, in a different pen: “It only quiets for him. Keep the boy. — Chairman.”`,
@@ -131,6 +155,12 @@ export const OBJECTIVES = [
   'Restore power to the lower level. A fuse is missing — Dr. Hale hid it upstairs.',
   'Open the steel door at the end of the cellar.',
   'Listen to the tape.',
+];
+
+export const OBJECTIVES2 = [
+  'Find a way out of the lift lobby. Stay quiet.',
+  'The lift is dead. Reset the three relays: decontamination, records and control.',
+  'Power is back. Reach the lift at the far end of the Listening Gallery.',
 ];
 
 export interface Line { who: string; text: string; dur?: number }
@@ -180,10 +210,27 @@ export const LINES = {
   mirror: [{ who: 'Elias', text: 'Behind me— no. Nothing.', dur: 2.4 }] as Line[],
 };
 
+export const LINES2 = {
+  start: [
+    { who: 'Elias', text: 'The lift went down for a long time. Then the lights went out and the door shut behind me.', dur: 4.6 },
+    { who: 'Elias', text: 'It is quiet here. Not empty. Quiet like a held breath.', dur: 3.8 },
+  ] as Line[],
+  hub: [{ who: 'Elias', text: 'Something is moving between the rooms. Slowly. It stops whenever I stop.', dur: 4.4 }] as Line[],
+  decon: [{ who: 'Elias', text: 'A relay on the wall, red like an eye. It will hum when I touch it. Loud.', dur: 4.2 }] as Line[],
+  records: [{ who: 'Elias', text: 'Files. Hundreds. My name is on one of them.', dur: 3.4 }] as Line[],
+  control: [{ who: 'Elias', text: 'Mara’s handwriting. She was here. She was using this room.', dur: 3.6 }] as Line[],
+  relay: (n: number) => [{ who: 'Elias', text: n < 3 ? `Relay ${n} of 3. The whole floor heard that.` : 'Three of three. Somewhere, a lift wakes up.', dur: 3.2 }] as Line[],
+  gallery: [{ who: 'Elias', text: 'Rows of listening booths. Every chair faces the same drain in the floor.', dur: 4 }] as Line[],
+  lift: [
+    { who: 'Mara', text: 'Eli. If you are on the lift, you did the hard part. Level 3 is the chamber.', dur: 5 },
+    { who: 'Mara', text: 'It knows your voice. Whatever it says — do not answer.', dur: 4 },
+  ] as Line[],
+};
+
 export const CHAPTERS = [
   { id: 1, title: 'THE ARRIVAL', blurb: 'A call from a number that stopped existing in 1994.', ready: true },
-  { id: 2, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s history, the Caretaker, the second floor.', ready: false },
+  { id: 2, title: 'THE LISTENING ROOMS', blurb: 'Below the steel door. Something blind that hears everything.', ready: true },
   { id: 3, title: 'THE FOREST HAS EYES', blurb: 'Deeper into the trees. Something moves with you.', ready: false },
-  { id: 4, title: 'BENEATH THE SILENCE', blurb: 'The facility. The Board. The ear.', ready: false },
+  { id: 4, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s last night, replayed.', ready: false },
   { id: 5, title: 'THE TRUTH', blurb: 'Choose who stays quiet.', ready: false },
 ];

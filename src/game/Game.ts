@@ -6,7 +6,8 @@ import { makeTextures, TexSet } from './textures';
 import { buildWorld, World, CELLAR_X } from './world';
 import { Caretaker, LostChild, Nav, Watcher, PlayerView } from './enemies';
 import { Director } from './director';
-import { DOCS, ITEMS, LINES, Line, OBJECTIVES, RECIPES } from './data';
+import { DOCS, ITEMS, LINES, Line, OBJECTIVES, OBJECTIVES2, RECIPES } from './data';
+import { FACILITY_START } from './facility';
 import type { GameAPI, HideSpot, Lamp } from './types';
 import { SAFE_CODE } from './house';
 import type { Door } from './builder';
@@ -177,7 +178,8 @@ export class Game implements GameAPI {
     const B = this.world.B;
     this.nav = new Nav(B.waypoints, B.links, B.col);
     this.caretaker = new Caretaker(this.nav, B.col, B.doors, B.hideSpots, this.world.M, this.scene);
-    this.caretaker.enabledNode = n => n.area === 'upper' || n.id === 'kStairIn' ? !!this.flags['unlocked:backstair'] : n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
+    if (this.flags['chapter'] === 2) this.caretaker.setHollow(this.world.M);
+    this.caretaker.enabledNode = n => this.flags['chapter'] === 2 ? n.area === 'facility' : n.area === 'facility' ? false : n.area === 'upper' || n.id === 'kStairIn' ? !!this.flags['unlocked:backstair'] : n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
     this.caretaker.onCaught = () => {
       // Mercy: the first two grabs wound and shake him off; he withdraws for a long breather. The third is fatal.
       this.catches++;
@@ -201,14 +203,16 @@ export class Game implements GameAPI {
   }
 
   // ------------------------------------------------------------------ session control
-  newGame() {
-    this.flags = {}; this.inv = []; this.objIdx = 0; this.statsDeaths = 0;
+  newGame(chapter = 1) {
+    this.flags = chapter === 2 ? { chapter: 2 } : {}; this.inv = []; this.objIdx = 0; this.statsDeaths = 0;
     ui.set({ journal: [], inventory: [], hasFlashlight: false, flashlightOn: false, battery: 100, health: 100, stamina: 100, hidden: false, overlay: 'none', danger: 0, awareness: 0, prompt: '', subtitle: null });
     Object.assign(this.p, { x: 1.2, z: 58.5, yaw: 0.1, pitch: 0, health: 100, stamina: 100, hidden: null, flashOn: false, battery: 100, hasFlashlight: false, crouch: 0, vy: 0, y: 0 });
+    if (chapter === 2) Object.assign(this.p, { x: FACILITY_START.x, z: FACILITY_START.z, yaw: FACILITY_START.yaw, hasFlashlight: true });
     this.buildLevel(false);
+    if (chapter === 2) { this.give('battery', 2); this.give('bandage', 1); ui.set({ hasFlashlight: true }); }
     this.lastCheckpointPos = { x: this.p.x, z: this.p.z, yaw: this.p.yaw };
     this.beginPlay();
-    this.director.handle('start');
+    this.director.handle(chapter === 2 ? 'start2' : 'start');
     this.setObjective(0, true);
     localStorage.removeItem(SAVE_KEY); ui.set({ hasSave: false });
   }
@@ -234,8 +238,8 @@ export class Game implements GameAPI {
   private beginPlay() {
     this.catches = 0;
     this.playing = true; this.dying = 0; this.time = 0;
-    ui.set({ screen: 'playing', overlay: 'none', fade: 0, prompt: '' });
-    audio.init(); audio.resume(); this.applyAudioSettings();
+    ui.set({ screen: 'playing', overlay: 'none', fade: 0, prompt: '', chapterNo: this.flags['chapter'] === 2 ? 2 : 1 });
+    audio.init(); audio.resume(); audio.setSilence(false); this.applyAudioSettings();
     input.enabled = true; input.lock();
   }
 
@@ -338,7 +342,7 @@ export class Game implements GameAPI {
   setObjective(i: number, silent = false) {
     if (i < this.objIdx && !silent) return;
     this.objIdx = Math.max(this.objIdx, i);
-    ui.set({ objective: OBJECTIVES[this.objIdx] });
+    ui.set({ objective: (this.flags['chapter'] === 2 ? OBJECTIVES2 : OBJECTIVES)[this.objIdx] });
     if (!silent) { this.toast('Objective updated'); audio.ding(); }
   }
 
@@ -400,10 +404,11 @@ export class Game implements GameAPI {
     this.dying = 0.001; audio.setChase(false); audio.setHeartbeat(0); audio.scream(undefined, 1.0); audio.stinger(1);
     this.statsDeaths++;
     const texts: Record<string, string[]> = {
+      hollow: ['It did not need to see you.', 'You made a sound. It answered.', 'Quiet is the only language it respects.'],
       caretaker: ['The house keeps what it catches.', 'He was patient. You were loud.', 'Some doors should have stayed closed.'],
       watcher: ['It moved when you looked away.', 'You stopped looking.'],
     };
-    const arr = texts[by] ?? texts.caretaker;
+    const arr = texts[by === 'caretaker' && this.flags['chapter'] === 2 ? 'hollow' : by] ?? texts.caretaker;
     ui.set({ deathText: arr[Math.floor(Math.random() * arr.length)] });
     input.unlock();
   }
@@ -415,7 +420,9 @@ export class Game implements GameAPI {
   forward() { return { x: -Math.sin(this.p.yaw), z: -Math.cos(this.p.yaw) }; }
   inHouse() { return (this.p.x > -14 && this.p.x < 14 || this.p.x > 186 && this.p.x < 214) && this.p.z > -70 && this.p.z < -40; }
   inCellar() { return this.p.x > CELLAR_X && this.p.x < 150; }
-  inUpper() { return this.p.x > 150; }
+  inUpper() { return this.p.x > 150 && this.p.x < 250; }
+  inFacility() { return this.p.x > 250; }
+  coldArea() { return this.inCellar() || this.inFacility(); }
   /** Is the world position within the player's view cone? (cos threshold) */
   inView(x: number, z: number, cos = 0.7): boolean {
     const dx = x - this.p.x, dz = z - this.p.z, d = Math.hypot(dx, dz) || 1; const f = this.forward();
@@ -709,10 +716,10 @@ export class Game implements GameAPI {
     const target = this.world.indoorAt(this.p.x, this.p.z);
     this.indoor += (target - this.indoor) * Math.min(1, dt * 3);
     const i = this.indoor;
-    this.hemi.intensity = 1.55 * (1 - i) + (this.inCellar() ? 2.0 : 1.35) * i;
+    this.hemi.intensity = 1.55 * (1 - i) + (this.coldArea() ? 2.0 : 1.35) * i;
     this.fill.position.copy(this.camera.position); this.fill.position.y += 0.2;
-    this.fill.color.setHex(this.inCellar() ? 0x86b3ad : 0xb8a58c);
-    this.fill.intensity = (this.inCellar() ? 16 : 11) * i;
+    this.fill.color.setHex(this.coldArea() ? 0x86b3ad : 0xb8a58c);
+    this.fill.intensity = (this.coldArea() ? 16 : 11) * i;
     this.moon.intensity = 1.1 * (1 - i);
     this.moon.position.set(this.p.x - 30, 50, this.p.z - 20); this.moon.target.position.set(this.p.x, 0, this.p.z);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -722,7 +729,7 @@ export class Game implements GameAPI {
     fog.color.copy(c); (this.scene.background as THREE.Color).copy(c);
     audio.setIndoor(i);
     // hemisphere tint shifts toward cold green in the cellar
-    this.hemi.color.setHex(this.inCellar() ? 0x7fa6a0 : 0x6f8fb8);
+    this.hemi.color.setHex(this.coldArea() ? 0x7fa6a0 : 0x6f8fb8);
     // indoors the 'ground' bounce is lighter so ceilings and the undersides of furniture are not pure black
     this.hemi.groundColor.setRGB(0.05 + 0.19 * i, 0.07 + 0.2 * i, 0.06 + 0.21 * i);
   }

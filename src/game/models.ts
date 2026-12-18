@@ -269,3 +269,44 @@ export function buildStreetLamp(m: M): { group: THREE.Group; bulb: THREE.Mesh } 
   g.add(bulb);
   return { group: g, bulb };
 }
+
+/** The Hollow: a staff member who answered the chamber. Pale, faceless, tall, jerky. It cannot see; it listens. */
+export function buildHollow(_m: M): Rig {
+  const root = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: 0.55 });
+  const gown = new THREE.MeshStandardMaterial({ color: 0x5f635e, roughness: 1, side: THREE.DoubleSide });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0a0b0b, roughness: 0.4 });
+  const hip = new THREE.Group(); hip.position.y = 1.18; root.add(hip);
+  const spine = new THREE.Group(); spine.rotation.x = 0.25; hip.add(spine);
+  const torso = mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.95, 10), skin, 0, 0.5, 0); torso.scale.z = 0.62; spine.add(torso);
+  for (let i = 0; i < 4; i++) { const rib = mesh(new THREE.TorusGeometry(0.19 - i * 0.012, 0.01, 4, 12, Math.PI), skin, 0, 0.72 - i * 0.1, 0.05); rib.rotation.x = Math.PI / 2; rib.rotation.z = Math.PI; spine.add(rib); }
+  const rag = mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.78, 10, 1, true), gown, 0, -0.1, 0); rag.scale.z = 0.7; hip.add(rag);
+  // head: elongated, faceless, with a vertical black slit that opens when it hunts
+  const head = new THREE.Group(); head.position.set(0, 1.08, 0.1); head.rotation.x = 0.5; spine.add(head);
+  const skull = mesh(new THREE.SphereGeometry(0.15, 12, 10), skin, 0, 0.17, 0.04); skull.scale.set(0.82, 1.5, 0.95); head.add(skull);
+  const slit = mesh(new THREE.PlaneGeometry(0.035, 0.3), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }), 0, 0.14, 0.17, false); head.add(slit);
+  const armL = limb(1.45, 0.045, 0.03, skin); armL.position.set(-0.27, 0.92, 0); spine.add(armL);
+  const armR = limb(1.45, 0.045, 0.03, skin); armR.position.set(0.27, 0.92, 0); spine.add(armR);
+  for (const a of [armL, armR]) for (let f = -1; f <= 1; f++) { const fg = mesh(new THREE.CylinderGeometry(0.008, 0.004, 0.32, 4), dark, f * 0.025, -1.58, 0, false); a.add(fg); }
+  const legL = limb(1.2, 0.06, 0.04, skin); legL.position.set(-0.11, 0.02, 0); hip.add(legL);
+  const legR = limb(1.2, 0.06, 0.04, skin); legR.position.set(0.11, 0.02, 0); hip.add(legR);
+  const lan = new THREE.Group(); hip.add(lan);
+  setCastShadow(root, true);
+  const rig: Rig = {
+    root, parts: { hip, spine, head, armL, armR, legL, legR, lan }, phase: 0, eyes: [],
+    animate(dt, speed, mood = 0) {
+      this.phase += dt * (1.1 + speed * 1.5);
+      const s = Math.sin(this.phase), amp = Math.min(1, speed / 3.5);
+      legL.rotation.x = s * 0.5 * amp; legR.rotation.x = -s * 0.5 * amp;
+      armL.rotation.x = -s * 0.2 * amp + 0.15 - mood * 0.9; armR.rotation.x = s * 0.2 * amp + 0.15 - mood * 0.9;
+      hip.position.y = 1.18 + Math.abs(Math.cos(this.phase)) * 0.03 * amp;
+      spine.rotation.x = 0.25 + mood * 0.35;
+      // listening twitch: the head snaps toward sound in small, wrong increments
+      head.rotation.z = Math.sin(this.phase * 2.3) * 0.12 * (1 - mood) + Math.sign(Math.sin(this.phase * 0.5)) * 0.05;
+      head.rotation.y = Math.floor(Math.sin(this.phase * 0.3) * 3) * 0.22 * (1 - mood);
+      slit.scale.x = 1 + mood * 3;
+    },
+    setOpacity() { /* solid */ },
+  };
+  return rig;
+}
