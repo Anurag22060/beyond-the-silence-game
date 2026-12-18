@@ -1,0 +1,171 @@
+import { useEffect, useState } from 'react';
+import { game } from '../game/Game';
+import { ui, useUI } from '../game/store';
+import { DOCS, ITEMS } from '../game/data';
+import { SettingsPanel } from './Settings';
+import { audio } from '../game/audio';
+
+export function Overlays() {
+  const o = useUI(s => s.overlay);
+  if (o === 'none') return null;
+  return (
+    <div className={'overlay ' + o}>
+      {o === 'inventory' && <Inventory />}
+      {o === 'doc' && <DocReader />}
+      {o === 'safe' && <Safe />}
+      {o === 'pause' && <Pause />}
+      {o === 'dead' && <Dead />}
+      {o === 'choice' && <Choice />}
+      {o === 'chapterEnd' && <ChapterEnd />}
+    </div>
+  );
+}
+
+function Inventory() {
+  const inv = useUI(s => s.inventory);
+  const sel = useUI(s => s.invSelected);
+  const journal = useUI(s => s.journal);
+  const [tab, setTab] = useState<'items' | 'journal'>('items');
+  const [combine, setCombine] = useState<string | null>(null);
+  const item = sel ? ITEMS[sel] : null;
+  const click = (id: string) => {
+    audio.uiTick();
+    if (combine && combine !== id) { game.combine(combine, id); setCombine(null); return; }
+    setCombine(null); ui.set({ invSelected: id });
+  };
+  return (
+    <div className="panel inv">
+      <div className="tabs">
+        <button className={'tab' + (tab === 'items' ? ' on' : '')} onClick={() => setTab('items')}>Pockets ({inv.length}/8)</button>
+        <button className={'tab' + (tab === 'journal' ? ' on' : '')} onClick={() => setTab('journal')}>Journal ({journal.length})</button>
+      </div>
+      {tab === 'items' && (
+        <div className="inv-body">
+          <div className="slots">
+            {Array.from({ length: 8 }).map((_, i) => {
+              const e = inv[i];
+              return (
+                <button key={i} className={'slot' + (e && sel === e.id ? ' sel' : '') + (e && combine === e.id ? ' comb' : '')} disabled={!e} onClick={() => e && click(e.id)}>
+                  {e && <><span className="glyph">{ITEMS[e.id].glyph}</span><span className="sname">{ITEMS[e.id].name}</span>{e.qty > 1 && <span className="qty">×{e.qty}</span>}</>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="detail">
+            {item ? <>
+              <h3>{item.name}</h3><p>{item.desc}</p>
+              <div className="actions">
+                {(item.kind === 'consumable') && <button className="btn" onClick={() => game.useItem(item.id)}>Use</button>}
+                {(item.id === 'photoA' || item.id === 'photoB') && <button className={'btn ghost' + (combine ? ' on' : '')} onClick={() => { setCombine(combine ? null : item.id); game.toast('Choose the matching piece.'); }}>{combine ? 'Cancel' : 'Combine…'}</button>}
+                {item.id === 'photoFull' && <button className="btn" onClick={() => { game.say([{ who: 'Elias', text: 'On the back: “She stopped when the clock did.” Which clock?', dur: 5 }]); }}>Turn it over</button>}
+              </div>
+            </> : <p className="muted">Nothing selected.</p>}
+          </div>
+        </div>
+      )}
+      {tab === 'journal' && (
+        <div className="journal">
+          {journal.length === 0 && <p className="muted">You have not found anything worth reading yet.</p>}
+          {journal.map(id => DOCS[id] && <button key={id} className="journal-item" onClick={() => ui.set({ overlay: 'doc', docId: id })}>{DOCS[id].title}</button>)}
+        </div>
+      )}
+      <button className="btn ghost" onClick={() => game.closeOverlay()}>Close</button>
+    </div>
+  );
+}
+
+function DocReader() {
+  const id = useUI(s => s.docId);
+  const d = id ? DOCS[id] : null;
+  if (!d) return null;
+  return (
+    <div className="paper" onClick={e => e.stopPropagation()}>
+      <h3>{d.title}</h3>
+      <div className="paper-body">{d.body.split('\n').map((l, i) => <p key={i}>{l || '\u00A0'}</p>)}</div>
+      <button className="btn" onClick={() => game.closeDoc()}>Put it away</button>
+    </div>
+  );
+}
+
+function Safe() {
+  const [code, setCode] = useState('');
+  const [bad, setBad] = useState(false);
+  const press = (d: string) => {
+    if (code.length >= 4) return; audio.keypad(null);
+    const next = code + d; setCode(next);
+    if (next.length === 4) {
+      setTimeout(() => { if (!game.trySafe(next)) { setBad(true); setTimeout(() => { setBad(false); setCode(''); }, 700); } }, 250);
+    }
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (/^Digit\d$/.test(e.code)) press(e.code.slice(5)); else if (/^Numpad\d$/.test(e.code)) press(e.code.slice(6)); else if (e.code === 'Backspace') setCode(c => c.slice(0, -1)); else if (e.code === 'Escape') game.closeOverlay(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  });
+  return (
+    <div className={'keypad' + (bad ? ' bad' : '')}>
+      <div className="kp-screen">{(code + '····').slice(0, 4).split('').map((c, i) => <b key={i}>{c}</b>)}</div>
+      <div className="kp-grid">
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => <button key={d} onClick={() => press(d)}>{d}</button>)}
+        <button onClick={() => setCode('')}>C</button><button onClick={() => press('0')}>0</button><button onClick={() => game.closeOverlay()}>✕</button>
+      </div>
+      <p className="muted">Four digits. Something in this house stopped at a specific time.</p>
+    </div>
+  );
+}
+
+function Pause() {
+  const [view, setView] = useState<'main' | 'settings'>('main');
+  if (view === 'settings') return <div className="panel wide"><SettingsPanel onBack={() => setView('main')} /></div>;
+  return (
+    <div className="panel pause">
+      <h2>Paused</h2>
+      <button className="menu-item" onClick={() => game.closeOverlay()}>Resume</button>
+      <button className="menu-item" onClick={() => setView('settings')}>Settings</button>
+      <button className="menu-item" onClick={() => { game.checkpoint(); game.toast('Progress saved.'); game.closeOverlay(); }}>Save here</button>
+      <button className="menu-item" onClick={() => game.exitToMenu()}>Quit to menu</button>
+    </div>
+  );
+}
+
+function Dead() {
+  const t = useUI(s => s.deathText);
+  return (
+    <div className="dead">
+      <h1>{t}</h1>
+      <div className="dead-actions">
+        <button className="btn big" onClick={() => game.retry()}>Return to the last checkpoint</button>
+        <button className="btn ghost" onClick={() => game.exitToMenu()}>Main menu</button>
+      </div>
+    </div>
+  );
+}
+
+function Choice() {
+  const choose = (opt: string) => { audio.uiTick(); game.director.handle('choice', 'lily', opt); };
+  return (
+    <div className="choice">
+      <p className="who">LILY</p>
+      <p className="line">“Take my hand, Eli. It’s quiet where I live.”</p>
+      <div className="choice-btns">
+        <button className="btn big" onClick={() => choose('take')}>Take her hand</button>
+        <button className="btn big ghost" onClick={() => choose('refuse')}>Step back</button>
+      </div>
+      <p className="muted">This choice will matter in later chapters.</p>
+    </div>
+  );
+}
+
+function ChapterEnd() {
+  const hand = useUI(s => s.endingFlag) === 'take';
+  return (
+    <div className="chapter-end">
+      <p className="muted">END OF CHAPTER ONE</p>
+      <h1>THE ARRIVAL</h1>
+      <p className="cliff">{hand
+        ? 'Her fingers are cold as the stairwell. Below the steel door, something that has been listening for thirty years finally hears your name.'
+        : 'You step back. Lily smiles as though she expected it. Behind the hatch, patient and slow, something begins to count.'}</p>
+      <p className="muted">Chapter Two — “The House That Remembers” — is in development.</p>
+      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+    </div>
+  );
+}

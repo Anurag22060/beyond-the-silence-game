@@ -1,0 +1,87 @@
+# BEYOND THE SILENCE — Game Design Document (v0.1)
+
+*Some secrets should never be uncovered.*
+
+## 1. Vision
+A first-person, story-driven survival horror game that runs in any modern browser. The loop is
+**Explore → Investigate → Discover → Solve → Encounter horror → Escape → Uncover the truth.**
+There is **no shooting**. The player survives by listening, hiding, reading the environment and
+solving puzzles. Chapter One is the polished, fully playable slice; Chapters 2–5 are designed but not built.
+
+## 2. Story bible
+
+**Protagonist — Elias Vance (34).** Six years ago his younger sister Mara vanished from a bus shelter.
+Last night his phone rang from a number disconnected since 1994: *"Please… don't come looking for me. It's awake."*
+
+**Mara Vance (24).** Found the Hale estate three years before the story and recorded everything.
+She went underground to take someone's place. Her message on the tape is both a confession and a warning.
+
+**The Hale family (1993).**
+- **Dr. Augustin Hale** — built a *resonance chamber* under the estate and discovered it does not echo sound, it *answers* it. Funded by an unnamed Board.
+- **Ines Hale** — made "a choice he could not forgive and could not stop".
+- **Lily Hale (the Lost Child)** — went down to sing back to the chamber. The nursery lights have not turned off since.
+- **Tobias Wren (the Caretaker)** — loyal groundskeeper turned guardian, half-blind, hears everything. His kitchen slate: *"Please do not breathe."*
+- **Ruth Vance** — the family's nurse and **Elias and Mara's mother**. Tried to escape with a crying boy. That boy is Elias.
+
+**The mystery (layered).**
+1. *Ch.1:* the village is empty, something keeps the house; the chamber is real.
+2. *Ch.1 reveal:* Elias is in the 1993 photograph. He was here as a toddler. The chamber *answered* him — and went quiet. That is what "it" wants: someone who can make it quiet.
+3. *Later chapters:* the Board, the facility beneath the village, Mara's sacrifice, and who stays silent at the end (multiple endings; the Ch.1 choice — take Lily's hand or step back — is stored in the save).
+
+**Clues are fair.** Safe code `0347` is deducible: the photograph's back says *"She stopped when the clock did"*; the dining-room clock is stopped at 3:47; Dr. Hale's journal explains why the kitchen fuse matters.
+
+## 3. Chapter structure
+| # | Title | Status |
+|---|-------|--------|
+| 1 | The Arrival | **Playable** — forest road, village, lodge, estate gate, Hale house (ground floor), cellar, tape, ending choice |
+| 2 | The House That Remembers | Designed (upper floor, Caretaker's history) |
+| 3 | The Forest Has Eyes | Designed (deep forest, Watcher encounters, vehicle section) |
+| 4 | Beneath the Silence | Designed (facility; **The Hollow**) |
+| 5 | The Truth | Designed (decisions, multiple endings) |
+
+### Chapter 1 critical path
+`Car glovebox (flashlight) → village poster → Lodge: gate key (+ photo half A) → Gate → Hale house →
+Study desk: brass key → Nursery (toy chest: photo half B) → combine photo → Dining clock (3:47) →
+Living-room painting → wall safe 0347: cellar key → Kitchen cupboard: fuse → Cellar door → Breaker panel →
+Steel door → Tape → Lily's choice.`
+Optional: extra batteries, bandages, journal documents, hiding spots.
+
+## 4. Threat types
+| Threat | Behaviour | Audio identity | Counterplay |
+|---|---|---|---|
+| **The Caretaker** | Full state machine: *Idle → Patrol → Investigate → Chase → Lose → Search → Attack → return to Patrol*. Hears footsteps/doors/items by radius (walls muffle), sees by distance × cone × light × crouch × flashlight × hiding. Opens doors, checks hiding places, sometimes relocates out of sight. Awareness meter (eye icon) is shown to keep it fair. | Heavy wet footsteps, low breathing drone, growl | Crouch, break line of sight, close doors, hide **after** losing him (if he saw you hide, he comes straight for you) |
+| **The Watcher** | Stands in the distance, in windows and mirrors; vanishes if stared at. In *stalk* mode it only moves when you are not looking (and is repelled by the flashlight beam). Contact = damage. | Whispers, thump | Keep eyes on it, shine the flashlight |
+| **Lily, the Lost Child** | Appears, hums a music-box lullaby, runs across yards, points toward objectives, and delivers one scripted jump scare. | Music box, giggle | Mostly guidance; the scare is one-off |
+| **The Hollow** | *Not implemented* (planned for Chapter 4). | — | — |
+
+## 5. Horror direction
+- Scripted beats (phone ringing in the study, front door slam, mirror, toy-chest scare, the "fake safe moment" after the safe opens, chase in the cellar).
+- A random-event pool with cooldowns, no immediate repeats, condition checks (indoors/outdoors, story stage) and a *grace window* after every major scare so tension builds instead of spamming.
+- Sudden silence is a tool: ambience is cut for several seconds before key moments.
+
+## 6. Tech architecture (`src/game`)
+| Module | Responsibility |
+|---|---|
+| `Game.ts` | Renderer, loop, player controller, inventory, interaction, lighting pool, saves, quality scaling |
+| `director.ts` | Horror director: scripted events + random event pool |
+| `enemies.ts` | Waypoint navigation (A*), Caretaker AI, Watcher, Lost Child |
+| `world.ts`, `house.ts`, `cellar.ts`, `builder.ts` | Level construction (walls with openings, doors, furniture, lamps, hiding spots, zones) |
+| `merge.ts` | Static-geometry merging → ~5× fewer draw calls |
+| `audio.ts` | 100 % synthesised Web Audio (positional HRTF, reverb, enemy sound identities) |
+| `textures.ts`, `models.ts` | Procedural textures; character/prop models |
+| `input.ts` | Keyboard, mouse (pointer lock), touch, gamepad |
+| `store.ts`, `data.ts` | UI state, settings, story data |
+| `src/ui/*` | React UI: menu, HUD, inventory, documents, keypad, settings, touch controls |
+
+Design choices: **React for UI only**; plain Three.js for the 3D (lighter than React Three Fiber for a game loop);
+**no Rapier** — circle-vs-AABB collision with a spatial grid is enough for this game and saves ~2 MB.
+Only `three`, `react`, `react-dom` are runtime dependencies.
+
+## 7. Assets
+No third-party assets. Everything is generated:
+- **Textures** — canvas-generated at load (ground, bark, planks, wallpaper, brick, tile, clock face, painting…).
+- **Models** — composed from Three.js primitives (lathe, capsule, extrusion). Characters are stylised, not photoreal.
+- **Audio** — oscillators, filtered noise and convolution reverb in the Web Audio API.
+
+*Upgrade path:* swap procedural models for optimised GLB files (Draco/meshopt + KTX2 textures) and recorded audio when
+a licensed asset pack is chosen; the loaders are the only missing piece.

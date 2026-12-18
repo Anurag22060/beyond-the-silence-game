@@ -1,0 +1,396 @@
+import * as THREE from 'three';
+import type { Game } from './Game';
+import { audio } from './audio';
+import { LINES } from './data';
+import { ui } from './store';
+import { CELLAR_X } from './world';
+
+interface Timer { t: number; fn: () => void }
+interface RandomEvt { id: string; w: number; cd: number; ok: () => boolean; run: () => void }
+
+/**
+ * The horror director: scripted story beats + a pacing-aware pool of random events.
+ * Rules: never two big scares back to back, a grace window after every chase/jump scare,
+ * no event repeats while on cooldown, and random events never fire during a chase or while hiding.
+ */
+export class Director {
+  tension = 0;
+  private graceUntil = 8;
+  private nextRandom = 22;
+  private cd: Record<string, number> = {};
+  private last = '';
+  private timers: Timer[] = [];
+  private rockT = 0;
+  private mirrorT = 0;
+  private fall: { obj: THREE.Object3D; t: number; vy: number; spin: number }[] = [];
+  private clockT = 0;
+
+  constructor(private g: Game) { }
+
+  after(sec: number, fn: () => void) { this.timers.push({ t: sec, fn }); }
+  noteMajor() { this.graceUntil = this.g.time + 24; this.tension = 0.15; this.nextRandom = Math.max(this.nextRandom, 20); }
+
+  private p() { return this.g.p; }
+  private B() { return this.g.world.B; }
+  private behind(dist: number, side = 0): [number, number] {
+    const f = this.g.forward(); const p = this.p();
+    return [p.x - f.x * dist + -f.z * side, p.z - f.z * dist + f.x * side];
+  }
+  private setLamp(id: string, on: boolean) { const l = this.g.lampById(id); if (l) { l.on = on; this.g.flags['lamp:' + id] = on; } }
+  private glitch(id: string, secs = 1.4) { const l = this.g.lampById(id); if (l) { l.glitch = secs; audio.electrical([l.pos.x, l.pos.y, l.pos.z]); } }
+  private nearestLamp(maxD: number) {
+    const p = this.p(); let best: any = null, bd = maxD * maxD;
+    for (const l of this.B().lamps) { if (!l.on || l.outdoor && this.g.inHouse()) continue; const d = (l.pos.x - p.x) ** 2 + (l.pos.z - p.z) ** 2; if (d < bd) { bd = d; best = l; } }
+    return best;
+  }
+
+  // =====================================================================
+  //  scripted events
+  // =====================================================================
+  handle(name: string, ...a: any[]) {
+    const g = this.g, B = this.B(), f = g.flags;
+    switch (name) {
+      case 'start': {
+        g.say(LINES.intro);
+        this.after(9.5, () => {
+          audio.phoneRing([g.p.x, 1.1, g.p.z]);
+          this.after(4.2, () => {
+            audio.stopPhone(); audio.garbledVoice(5.2); g.say(LINES.phone);
+            this.after(7, () => { g.toast('Follow the road north'); });
+          });
+        });
+        break;
+      }
+      case 'resume': {
+        if (f['houseEntered'] && !f['tapePlayed']) this.after(4, () => this.spawnCaretaker(true));
+        if (f['lamp:upper_front']) this.setLamp('upper_front', true);
+        break;
+      }
+      case 'pickup': {
+        const [item, id] = a as [string, string];
+        if (item === 'flashlight') {
+          g.p.hasFlashlight = true; ui.set({ hasFlashlight: true });
+          g.toast('Flashlight acquired.  [F] toggle   [R] swap battery'); g.say(LINES.gotFlash); this.after(1, () => g.checkpoint());
+        } else if (item === 'gateKey') {
+          g.say(LINES.gateKey); f['stalkArmed'] = true; g.checkpoint();
+          this.after(2.5, () => audio.whisper([g.p.x, 1.4, g.p.z + 2], 0.12));
+        } else if (item === 'studyKey') g.toast('A moon sticker on the bow. A child’s room?');
+        else if (item === 'fuse') { g.toast('A heavy ceramic fuse.'); g.checkpoint(); }
+        else if (item === 'photoA' || item === 'photoB') g.toast('Half a photograph. Its other half must be somewhere.');
+        void id; break;
+      }
+      case 'poster': f['posterSeen'] = true; break;
+      case 'zone': this.zone(a[0]); break;
+      case 'locked': {
+        const id = a[0] as string;
+        if (id === 'gate') { if (!g.has('gateKey')) g.say(LINES.gateLocked); }
+        else if (id === 'nursery') g.say(LINES.needNurseryKey);
+        else if (id === 'cellar') g.toast('The cellar key must be somewhere in this house.');
+        else if (this.ready('lockedline', 8)) g.say(LINES.lockedGeneric);
+        break;
+      }
+      case 'unlock': {
+        const id = a[0] as string;
+        if (id === 'cellar') { g.say(LINES.cellarOpen); g.setObjective(5); g.checkpoint(); audio.whisper([0, 1.5, -71], 0.15); }
+        break;
+      }
+      case 'gateOpen': {
+        g.watcher.vanish('gate'); g.say(LINES.gateOpen); g.setObjective(2); g.checkpoint();
+        this.after(2.5, () => { this.setLamp('upper_front', true); });
+        break;
+      }
+      case 'painting': audio.whisper([-13, 1.5, -45], 0.12); break;
+      case 'clock': g.toast('3:47. The hands are stopped.'); break;
+      case 'answerPhone': {
+        audio.stopPhone(); f['phoneRinging'] = false; f['phoneAnswered'] = true;
+        audio.garbledVoice(7, [this.B().named.phonePos.x, 1, this.B().named.phonePos.z]);
+        g.say(LINES.phoneAnswer); g.checkpoint();
+        this.after(10, () => g.toast('“Where only family would look.”'));
+        break;
+      }
+      case 'toychest': {
+        // jump scare: Lily's face, right in front of you
+        const fw = g.forward(), p = g.p;
+        g.child.show(p.x + fw.x * 1.4, p.z + fw.z * 1.4, 'scare', { life: 0.85, instant: true });
+        audio.stinger(1); g.shake(0.9); audio.giggle([p.x + fw.x, 1, p.z + fw.z]);
+        this.glitch('nursery_light', 2); this.noteMajor();
+        this.after(1.2, () => { audio.setSilence(true); this.after(3, () => audio.setSilence(false)); });
+        break;
+      }
+      case 'safeOpen': {
+        if (!g.give('cellarKey')) { g.inv.shift(); g.give('cellarKey'); }
+        g.readDoc('safe'); g.say(LINES.safeOpen); g.setObjective(4); g.checkpoint();
+        // the fake safe moment: sudden silence, then the house reacts
+        this.after(0.5, () => audio.setSilence(true));
+        this.after(8, () => audio.setSilence(false));
+        this.after(10, () => {
+          const d = g.doorById('living'); d?.set(false, false, true); this.glitch('fireplace', 2.2); g.shake(0.5);
+          audio.thump(0.9, 45);
+        });
+        this.after(12.5, () => {
+          if (!g.caretaker.active) this.spawnCaretaker(false, 'dining');
+          g.caretaker.alertTo(g.p.x, g.p.z); f['ambush'] = true;
+        });
+        break;
+      }
+      case 'descend': g.teleport(CELLAR_X + 20, 4.6, 0, 1000); this.after(0.7, () => audio.thump(0.5, 40)); break;
+      case 'ascend': g.teleport(0, -67.4, Math.PI, 900); break;
+      case 'power': {
+        g.say(LINES.power); g.setObjective(6); g.checkpoint(); g.shake(0.35);
+        this.after(7, () => {
+          const door = g.doorById('cellar'); void door;
+          audio.doorThud([CELLAR_X + 20, 2, 9], true); g.shake(0.4);
+          if (!g.caretaker.active) { g.caretaker.spawn('stairTop'); }
+          g.caretaker.alertTo(CELLAR_X + 20, -14);
+        });
+        break;
+      }
+      case 'steelOpen': {
+        g.setObjective(7); g.checkpoint();
+        if (g.caretaker.active && g.caretaker.state !== 'chase') g.caretaker.alertTo(g.p.x, g.p.z);
+        break;
+      }
+      case 'hatch': { g.say([{ who: 'Elias', text: 'Something knocks back. Three times. Slowly.', dur: 4 }]); audio.thump(0.5, 50); this.after(1.2, () => audio.thump(0.55, 46)); this.after(2.6, () => audio.thump(0.6, 42)); break; }
+      case 'tape': {
+        audio.garbledVoice(4); g.readDoc('tape');
+        break;
+      }
+      case 'docClosed': { if (a[0] === 'tape' && !f['finale']) this.finale(); break; }
+      case 'choice': this.ending(a[1] as string); break;
+      case 'hide': break;
+    }
+  }
+
+  private ready(id: string, cd: number): boolean {
+    const t = this.g.time; if ((this.cd[id] ?? -1e9) > t) return false; this.cd[id] = t + cd; return true;
+  }
+
+  private spawnCaretaker(far = false, node?: string) {
+    const g = this.g; if (g.caretaker.active) return;
+    let id = node ?? 'kitchen';
+    if (far) {
+      const p = g.p; const cands = g.nav.nodes.filter(n => n.area === 'house' && !n.id.startsWith('d') && Math.hypot(n.x - p.x, n.z - p.z) > 16);
+      if (cands.length) id = cands[Math.floor(Math.random() * cands.length)].id;
+    }
+    g.caretaker.spawn(id); g.flags['caretakerSpawned'] = true;
+    audio.thump(0.6, 42);
+  }
+
+  private zone(id: string) {
+    const g = this.g, f = g.flags, p = g.p, B = this.B();
+    switch (id) {
+      case 'roadMid': {
+        g.watcher.show(0, 4, 'stand', 30); this.glitch('street1', 1.6); audio.thump(0.3, 50);
+        break;
+      }
+      case 'village': {
+        g.say(LINES.village); f['villageReached'] = true; g.setObjective(1); g.checkpoint();
+        break;
+      }
+      case 'well': {
+        const rp = B.named.radioPos as THREE.Vector3;
+        if (audio.ready) { audio.radioStatic([rp.x, rp.y, rp.z], 8); }
+        this.after(1.5, () => { audio.garbledVoice(3.5, [rp.x, rp.y, rp.z]); g.say([{ who: 'Radio', text: '…Eli… the house… don’t answer it…', dur: 4 }]); });
+        const h = B.named['husk1'];
+        if (h) {
+          const sx = h.x + Math.sin(h.rotY) * (h.d / 2 + 1.5), sz = h.z + Math.cos(h.rotY) * (h.d / 2 + 1.5);
+          this.after(4, () => { h.lamp.on = true; this.after(7, () => { h.lamp.on = false; }); g.child.show(sx, sz, 'stand', { life: 7, hum: true }); });
+        }
+        break;
+      }
+      case 'gateArea': {
+        if (f['stalkArmed'] && !f['gate_open']) {
+          g.watcher.show(0, -4, 'stalk', 80); g.say(LINES.stalk); this.glitch('gate_lamp', 1);
+        } else if (!f['gate_open'] && !g.has('gateKey')) g.say(LINES.gateLocked);
+        break;
+      }
+      case 'yard': {
+        g.child.show(-22, -37, 'run', { toX: 22, toZ: -33, life: 9 });
+        audio.giggle([-12, 1, -36]);
+        break;
+      }
+      case 'houseEnter': {
+        f['houseEntered'] = true;
+        this.after(0.7, () => { const d = g.doorById('front'); d?.set(false, false, true); g.shake(0.6); this.glitch('hall_lamp', 1.6); this.glitch('porch', 1.2); });
+        this.after(1.6, () => g.say(LINES.houseEnter));
+        g.setObjective(3); g.checkpoint();
+        const st = B.named.statue as THREE.Object3D | undefined; if (st) st.rotation.y = Math.atan2(0 - st.position.x, -40 - st.position.z);
+        this.after(8, () => this.stepsOverhead(4));
+        this.after(20, () => this.spawnCaretaker(false, 'kitchen'));
+        break;
+      }
+      case 'mirror': {
+        if (f['mirrorDone'] || !g.inHouse()) break;
+        const m = B.named.mirror.pos as THREE.Vector3;
+        const d = Math.hypot(p.x - m.x, p.z - m.z);
+        if (d < 3.2 && g.inView(m.x, m.z, 0.8)) {
+          f['mirrorDone'] = true;
+          this.after(0.6, () => { this.mirrorT = 2.4; audio.whisper([m.x + 0.5, 1.6, m.z], 0.2); audio.thump(0.3, 60); });
+          this.after(3.4, () => g.say(LINES.mirror));
+        }
+        break;
+      }
+      case 'study': {
+        this.after(1.8, () => {
+          if (f['phoneAnswered']) return;
+          f['phoneRinging'] = true; const pp = B.named.phonePos as THREE.Vector3;
+          audio.phoneRing([pp.x, pp.y, pp.z]); g.say(LINES.phoneRing);
+          if (g.caretaker.active) g.caretaker.hearNoise(pp.x, pp.z, 40);
+          this.after(16, () => { if (f['phoneRinging']) { f['phoneRinging'] = false; audio.stopPhone(); } });
+        });
+        break;
+      }
+      case 'nursery': {
+        this.after(1.2, () => {
+          this.glitch('nursery_light', 1.8); this.rockT = 9;
+          const mp = B.named.musicBoxPos as THREE.Vector3; audio.musicBox([mp.x, mp.y, mp.z], 12, 0.4, 0.12);
+        });
+        this.after(3.5, () => { g.child.show(-4.4, -62.6, 'stand', { life: 8 }); g.say(LINES.child1); audio.giggle([-4.4, 1, -62.6]); });
+        break;
+      }
+      case 'dining': {
+        this.after(3, () => {
+          const pl = B.named.plates as THREE.Object3D; if (!pl) return;
+          this.fall.push({ obj: pl, t: 0, vy: 0, spin: 1.2 }); audio.fall([5, 0.9, -49.7]);
+          g.noise(5, -49.7, 16);
+        });
+        break;
+      }
+      case 'living': {
+        this.after(5, () => {
+          if (g.p.x > -14 && g.p.x < -3 && g.p.z > -50 && g.p.z < -40 && !g.watcher.active) {
+            const sp = B.named.windowSpots[0]; g.watcher.yawFixed = sp.yaw; g.watcher.show(sp.out.x, sp.out.z, 'window', 20);
+          }
+        });
+        break;
+      }
+      case 'cellarEnter': {
+        g.checkpoint();
+        this.after(1.5, () => g.say([{ who: 'Elias', text: 'The air hums. Like something breathing through the walls.', dur: 4.2 }]));
+        this.after(5, () => { g.watcher.yawFixed = null; g.watcher.show(CELLAR_X + 20, -17, 'stand', 20); audio.whisper([CELLAR_X + 20, 1.5, -15], 0.18); });
+        break;
+      }
+      case 'cellarCorridor': {
+        this.glitch('c_emergency', 2.2); audio.drip([CELLAR_X + 19, 2, -10]);
+        break;
+      }
+      case 'breakerRoom': {
+        if (g.has('fuse') || f['power']) break;
+        g.child.show(CELLAR_X + 20, -26.5, 'point', { life: 9, pointToX: CELLAR_X - 6, pointToZ: -26, hum: true });
+        break;
+      }
+    }
+  }
+
+  private stepsOverhead(n: number) {
+    const g = this.g;
+    for (let i = 0; i < n; i++) this.after(i * 0.62, () => audio.footstep('wood', 0.5, [g.p.x - 4 + i * 2, 4.8, g.p.z - 6], true));
+  }
+
+  private finale() {
+    const g = this.g; g.flags['finale'] = true;
+    audio.setChase(false);
+    if (g.caretaker.active) { audio.growl([g.caretaker.pos.x, 1.2, g.caretaker.pos.z], 0.8); g.caretaker.despawn(); }
+    this.glitch('c_r2', 3); audio.stinger(0.6);
+    g.child.show(CELLAR_X + 20, -44.3, 'stay', { instant: false, life: 999 });
+    this.after(2.2, () => g.say(LINES.lilyEnd));
+    this.after(10, () => { ui.set({ overlay: 'choice', choiceId: 'lily' }); (window as any).__game?.canvas; document.exitPointerLock?.(); });
+  }
+
+  private ending(opt: string) {
+    const g = this.g;
+    g.flags['endingHand'] = opt === 'take'; g.flags['chapter1Complete'] = true; ui.set({ endingFlag: opt });
+    g.checkpoint();
+    ui.set({ overlay: 'none', fade: 1, fadeSlow: true });
+    audio.thump(0.8, 38); audio.stinger(0.9);
+    window.setTimeout(() => { audio.setSilence(true); ui.set({ overlay: 'chapterEnd' }); document.exitPointerLock?.(); }, 3600);
+  }
+
+  // =====================================================================
+  //  per-frame: animations + random event scheduling
+  // =====================================================================
+  update(dt: number) {
+    const g = this.g;
+    for (let i = this.timers.length - 1; i >= 0; i--) { const t = this.timers[i]; t.t -= dt; if (t.t <= 0) { this.timers.splice(i, 1); t.fn(); } }
+    // rocking chair
+    const rk = this.B().named.rocker as THREE.Object3D | undefined;
+    if (rk) { if (this.rockT > 0) { this.rockT -= dt; rk.rotation.x = Math.sin(g.time * 2.2) * 0.2 * Math.min(1, this.rockT); } else rk.rotation.x *= 0.95; }
+    // mirror figure envelope
+    const mir = this.B().named.mirror;
+    if (mir) {
+      if (this.mirrorT > 0) { this.mirrorT -= dt; const e = Math.sin(Math.min(1, (2.4 - this.mirrorT) / 0.4) * Math.PI * 0.5) * Math.min(1, this.mirrorT / 0.4); mir.mat.opacity = Math.max(0, e) * 0.92; }
+      else mir.mat.opacity = 0;
+    }
+    // falling props
+    for (const f of this.fall) {
+      if (f.obj.position.y > 0.05) { f.vy -= 9.8 * dt; f.obj.position.y += f.vy * dt; f.obj.rotation.x += f.spin * dt * 2; f.obj.position.z += dt * 0.6; if (f.obj.position.y <= 0.05) { f.obj.position.y = 0.05; audio.fall([f.obj.position.x, 0.1, f.obj.position.z]); } }
+    }
+    // random event scheduling
+    if (g.p.hidden && g.caretaker.state !== 'search' && g.time - 0 < 0) return;
+    this.tension = Math.min(1, this.tension + dt / 120);
+    if (g.time < this.graceUntil) return;
+    if (g.caretaker.state === 'chase' || g.caretaker.state === 'attack' || g.watcher.mode === 'stalk' && g.watcher.active) return;
+    this.nextRandom -= dt;
+    if (this.nextRandom <= 0) { this.runRandom(); this.nextRandom = 13 + Math.random() * 20 - this.tension * 6; }
+  }
+
+  private pool(): RandomEvt[] {
+    const g = this.g, p = g.p, B = this.B(), f = g.flags;
+    const inH = g.inHouse(), inC = g.inCellar(), out = !inH && !inC;
+    const t = g.time;
+    return [
+      {
+        id: 'stepsBehind', w: 3, cd: 55, ok: () => t > 25 && !p.hidden, run: () => {
+          const n = 5; for (let i = 0; i < n; i++) this.after(i * 0.58, () => { const [x, z] = this.behind(7 - i * 0.9, (i % 2 ? 0.3 : -0.3)); audio.footstep(out ? 'dirt' : inC ? 'tile' : 'wood', 0.6, [x, 0.1, z], false); });
+        },
+      },
+      { id: 'whisper', w: 3, cd: 40, ok: () => t > 20, run: () => { const [x, z] = this.behind(3.5, 1.2); audio.whisper([x, 1.5, z], 0.2); } },
+      { id: 'lampGlitch', w: 3, cd: 30, ok: () => !!this.nearestLamp(14) && (inH || inC || p.z < 40), run: () => { const l = this.nearestLamp(14); if (l) this.glitch(l.id, 1.4); } },
+      {
+        id: 'doorCreak', w: 2.5, cd: 50, ok: () => inH, run: () => {
+          const ds = B.doors.filter(d => !d.open && !d.locked && d.id !== 'front' && d.id !== 'cellar' && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) > 5 && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 20 && !g.inView(d.pos.x, d.pos.z, 0.5));
+          const d = ds[Math.floor(Math.random() * ds.length)]; if (d) { d.set(true, false); }
+        },
+      },
+      { id: 'giggle', w: 2, cd: 70, ok: () => t > 60 && (inH || out), run: () => { const [x, z] = this.behind(-7, 3); audio.giggle([x, 1, z]); } },
+      { id: 'overhead', w: 2, cd: 60, ok: () => inH, run: () => this.stepsOverhead(5) },
+      {
+        id: 'watcherFar', w: 2, cd: 130, ok: () => out && !!f['villageReached'] && !g.watcher.active, run: () => {
+          const fw = g.forward(); const a = (Math.random() - 0.5) * 0.9; const c = Math.cos(a), s = Math.sin(a);
+          const dx = fw.x * c - fw.z * s, dz = fw.x * s + fw.z * c; const x = p.x + dx * 27, z = p.z + dz * 27;
+          if (x > -70 && x < 70 && z > -78 && z < 66) g.watcher.show(x, z, 'stand', 20);
+        },
+      },
+      {
+        id: 'watcherWindow', w: 2.5, cd: 150, ok: () => inH && !g.watcher.active && !!f['caretakerSpawned'], run: () => {
+          const sps = B.named.windowSpots as any[];
+          const c = sps.filter(sp => { const d = Math.hypot(sp.in.x - p.x, sp.in.z - p.z); return d > 3 && d < 11 && g.inView(sp.out.x, sp.out.z, 0.55); });
+          const sp = c[Math.floor(Math.random() * c.length)];
+          if (sp) { g.watcher.yawFixed = sp.yaw; g.watcher.show(sp.out.x, sp.out.z, 'window', 14); }
+        },
+      },
+      {
+        id: 'childGlimpse', w: 2, cd: 140, ok: () => inH && !g.child.active && f['caretakerSpawned'], run: () => {
+          const fw = g.forward(); const x = p.x + fw.x * 11, z = p.z + fw.z * 11;
+          if (!g.collision.blocked(p.x, p.z, x, z, true) && g.inHouse()) { g.child.show(x, z, 'stand', { life: 6, hum: Math.random() < 0.5 }); }
+        },
+      },
+      {
+        id: 'distantThump', w: 2, cd: 80, ok: () => (inH || inC) && t > 60, run: () => {
+          const x = p.x + (Math.random() - 0.5) * 24, z = p.z + (Math.random() - 0.5) * 24; audio.fall([x, 0.5, z]); g.noise(x, z, 18);
+        },
+      },
+      { id: 'cry', w: 1.5, cd: 120, ok: () => out && t > 40, run: () => { const [x, z] = this.behind(-30, 10); audio.cry([x, 1, z]); } },
+      { id: 'silence', w: 1.5, cd: 160, ok: () => t > 50, run: () => { audio.setSilence(true); this.after(3.2, () => { audio.setSilence(false); audio.whisper(undefined, 0.1); }); } },
+    ];
+  }
+
+  private runRandom() {
+    const t = this.g.time; const pool = this.pool().filter(e => e.id !== this.last && (this.cd[e.id] ?? -1e9) <= t && e.ok());
+    if (!pool.length) return;
+    let sum = pool.reduce((s, e) => s + e.w, 0); let r = Math.random() * sum; let pick = pool[0];
+    for (const e of pool) { r -= e.w; if (r <= 0) { pick = e; break; } }
+    this.cd[pick.id] = t + pick.cd; this.last = pick.id; pick.run();
+    this.tension = Math.max(0, this.tension - 0.25);
+  }
+}

@@ -1,0 +1,134 @@
+// Story data: items, documents, dialogue, objectives. Original writing.
+
+export interface ItemDef { id: string; name: string; desc: string; glyph: string; kind: 'key' | 'tool' | 'consumable' | 'story' }
+
+export const ITEMS: Record<string, ItemDef> = {
+  battery: { id: 'battery', name: 'Battery', desc: 'A heavy D-cell. Enough to keep the flashlight alive a little longer.', glyph: '▮', kind: 'consumable' },
+  bandage: { id: 'bandage', name: 'Bandage', desc: 'Clean gauze. Restores some health when used.', glyph: '✚', kind: 'consumable' },
+  gateKey: { id: 'gateKey', name: 'Estate Gate Key', desc: 'Black iron, tagged “H. ESTATE – MAIN GATE”. The tag is warm to the touch.', glyph: '🗝', kind: 'key' },
+  studyKey: { id: 'studyKey', name: 'Brass Key', desc: 'A small brass key with a child’s sticker of a moon on the bow. Opens the nursery.', glyph: '🗝', kind: 'key' },
+  cellarKey: { id: 'cellarKey', name: 'Cellar Key', desc: 'Long, cold, and rusted at the teeth. Whatever it opens was meant to stay shut.', glyph: '🗝', kind: 'key' },
+  fuse: { id: 'fuse', name: 'Ceramic Fuse', desc: '60 amp. Labelled “SUB-LEVEL – DO NOT REMOVE” in Dr. Hale’s handwriting.', glyph: '⚡', kind: 'tool' },
+  photoA: { id: 'photoA', name: 'Torn Photograph (left)', desc: 'The left half of a family photograph. A tall man, a woman, and the edge of a small hand.', glyph: '▤', kind: 'story' },
+  photoB: { id: 'photoB', name: 'Torn Photograph (right)', desc: 'The right half of a family photograph. A girl in a pale nightdress. Someone has scratched out her eyes.', glyph: '▤', kind: 'story' },
+  photoFull: { id: 'photoFull', name: 'Family Photograph', desc: 'Dr. Augustin Hale, his wife Ines, and Lily. At Lily’s side, a toddler held by the hand: you. On the back: “She stopped when the clock did. — A.H.”', glyph: '▣', kind: 'story' },
+};
+
+export const RECIPES: { a: string; b: string; out: string; msg: string }[] = [
+  { a: 'photoA', b: 'photoB', out: 'photoFull', msg: 'The halves fit together. You are in the photograph.' },
+];
+
+export interface DocDef { id: string; title: string; body: string }
+
+export const DOCS: Record<string, DocDef> = {
+  poster: {
+    id: 'poster', title: 'MISSING — Mara Vance',
+    body: `MISSING\n\nMARA VANCE, 24\nLast seen: Merrow’s End bus shelter, 14 October 2019.\nHeight 5'6". Dark hair. Silver ring on left hand.\n\nIf you have seen her, call Elias.\n\n— The number is yours. The poster is yours. You printed it six years ago, in a city three hundred kilometres from here.\n\nThe paper is damp, but the staples are new.`,
+  },
+  lodge: {
+    id: 'lodge', title: 'Gatekeeper’s Note',
+    body: `Walt —\n\nIf you are reading this I never made it back for the night shift.\n\nThe Hales have asked us not to go near the estate after dark. Not because of the family. Because of what the doctor keeps “listening to” under the house. Since the generator tests the dogs won’t cross the road.\n\nI left the gate key on the hook. Lock up behind you. Whatever you hear on the other side, DON'T ANSWER IT.\n\n— T.`,
+  },
+  car: {
+    id: 'car', title: 'Voicemail — 1 new message',
+    body: `From: unknown (number disconnected 1994)\nReceived: 02:11\n\n“Please… don’t come looking for me.\nIt’s awake.”\n\n— It is Mara’s voice. You played it eleven times on the drive. On the twelfth you noticed the sound behind her: a clock, ticking, and under it, something breathing in time.`,
+  },
+  hall: {
+    id: 'hall', title: 'Welcome Card — Hale Estate',
+    body: `THE HALE ESTATE\nEst. 1921\n\n“Silence is not the absence of sound. It is the sound of something listening.”\n\nGuests are asked to keep their voices low after dark. Staff: the Caretaker’s rounds begin at dusk. Do not be in the corridors.`,
+  },
+  study1: {
+    id: 'study1', title: 'Dr. Hale — Journal, p. 41',
+    body: `March 9th, 1993.\n\nThe resonance chamber below the house responds. It does not repeat sound; it ANSWERS it. When Ines hummed the lullaby at the grate, the chamber hummed back a half-tone flat, and the dog in the yard went quiet for two days.\n\nI have taken the first signals to the Board. They call it a “facility”. I call it a door.\n\nLily has been drawing the same picture for a week: a tall man with no mouth. She says he is lonely. She says he is the Silence.`,
+  },
+  study2: {
+    id: 'study2', title: 'Letter — R. Vance to A. Hale',
+    body: `Doctor,\n\nI have worked for your family for six years and I will not carry another child down those stairs. The boy cried in the chamber and the chamber CRIED BACK. You said the tests were harmless. Then why do the lights in the nursery turn on by themselves?\n\nI am taking my son and leaving Merrow’s End tonight. If you try to stop me, I will tell them what the Board paid for.\n\n— Ruth Vance, nurse\n\n(The envelope is addressed to the doctor. It was never sent. Your mother’s name was Ruth.)`,
+  },
+  kitchen: {
+    id: 'kitchen', title: 'Tobias Wren — Kitchen Slate',
+    body: `Rounds: hall, dining, the long corridor, back stairs.\nCheck every door twice. He hears the second latch.\n\nIf the lamp goes out, keep still. I do not see well any more but I can HEAR the house. I hear you breathing. Please do not breathe.\n\nBread, salt, lamp oil, candles.\nDon't go into the cellar. It's not a cellar. It is an ear.`,
+  },
+  nursery: {
+    id: 'nursery', title: 'Lily’s Drawing',
+    body: `Crayon on butcher paper.\n\nA house. A girl in a nightdress. A tall man made of black lines with no mouth.\n\nUnder it, in careful child’s capitals:\n\nHE LIVES UNDER THE HOUSE.\nHE ONLY TALKS WHEN YOU DO.\nTHE CLOCK IS HOW HE COUNTS.\n\nAnother figure stands beside the girl: a small boy with a yellow circle for a face. His name is written on the paper, three times.\n\nELI. ELI. ELI.`,
+  },
+  clock: {
+    id: 'clock', title: 'Hall Clock',
+    body: `The clock in the dining room has stopped. 3:47.\n\nThe pendulum hangs perfectly still. When you lean close, you are sure you can hear it ticking from somewhere inside the wall.`,
+  },
+  safe: {
+    id: 'safe', title: 'Dr. Hale — Last Entry',
+    body: `I have decided to keep the cellar key where only family would think to look.\n\nLily did not run away. She went down to the grate to sing back to him and the lights in the nursery have not turned off since. The Board will send their men in the morning to “contain” the house. They will take the boy.\n\nMy wife has made a choice I cannot forgive and cannot stop. If anyone finds this — the second chamber is behind the steel door. The breaker for the lower level is missing its fuse. I hid it in the kitchen. Do not restore the power.\n\nDo not restore the power.`,
+  },
+  tape: {
+    id: 'tape', title: 'Cassette — “ELI”',
+    body: `[click]\n\n“Eli. If you’re hearing this, you didn’t listen to me. Of course you didn’t.\n\nI found the house three years ago. Mum’s letters, the photographs. You were here first, Eli. Before me. You were the child they kept in the chamber, and when the chamber answered you, you cried back and it went quiet. That’s what he wants. Someone who can make it quiet.\n\nI came to take his place so you wouldn’t have to.\n\nThe door below the steel door opens to the facility. Don’t trust the Caretaker. Don’t trust the girl. Don’t trust me, if I sound like I’m smiling.\n\nI love you. Don’t come down.”\n\n[click]`,
+  },
+};
+
+export const OBJECTIVES = [
+  'Follow the road into Merrow’s End.',
+  'Find a way through the Hale estate gate. Search the village.',
+  'Enter the Hale house.',
+  'Search the house. Find a way into the cellar.',
+  'Unlock the cellar door at the back of the house.',
+  'Restore power to the lower level. A fuse is missing.',
+  'Open the steel door at the end of the cellar.',
+  'Listen to the tape.',
+];
+
+export interface Line { who: string; text: string; dur?: number }
+
+export const LINES = {
+  intro: [
+    { who: 'Elias', text: 'Six years. Six years and not one word.', dur: 3.6 },
+    { who: 'Elias', text: 'And now she calls from a number that stopped existing in 1994.', dur: 4 },
+  ] as Line[],
+  phone: [
+    { who: 'Mara', text: '…please… don’t come looking for me.', dur: 3.2 },
+    { who: 'Mara', text: 'It’s awake.', dur: 2.4 },
+  ] as Line[],
+  noFlash: [{ who: 'Elias', text: 'It’s too dark to go on. The glovebox — maybe there’s a torch.', dur: 4 }] as Line[],
+  gotFlash: [{ who: 'Elias', text: 'Still works. Good. I’ll need it.', dur: 2.6 }] as Line[],
+  village: [
+    { who: 'Elias', text: 'Merrow’s End. No lights. No cars. No dogs.', dur: 3.6 },
+    { who: 'Elias', text: 'But somebody pasted my sister’s face on that pole.', dur: 3.6 },
+  ] as Line[],
+  gateLocked: [{ who: 'Elias', text: 'Chained. There was a lodge by the road. A gatekeeper keeps keys.', dur: 4 }] as Line[],
+  gateKey: [{ who: 'Elias', text: '“Don’t answer it.” Answer what?', dur: 3 }] as Line[],
+  gateOpen: [{ who: 'Elias', text: 'Whatever was following me — it stopped at the fence.', dur: 3.6 }] as Line[],
+  houseEnter: [
+    { who: 'Elias', text: 'The door shut behind me. I didn’t touch it.', dur: 3.4 },
+    { who: 'Elias', text: 'Someone is walking in the house. Slowly. Like they’re counting steps.', dur: 4.4 },
+  ] as Line[],
+  phoneRing: [{ who: 'Elias', text: 'A phone, ringing in an empty house…', dur: 3 }] as Line[],
+  phoneAnswer: [
+    { who: 'Mara', text: 'Eli. It’s under the house. The cellar key is where only family would look.', dur: 5 },
+    { who: 'Mara', text: 'He’s listening to you right now. Stop talking. Stop—', dur: 4 },
+  ] as Line[],
+  lockedGeneric: [{ who: 'Elias', text: 'Locked.', dur: 1.8 }] as Line[],
+  needNurseryKey: [{ who: 'Elias', text: 'Locked. There’s a moon sticker on the keyhole plate. A child’s room.', dur: 4 }] as Line[],
+  safeHint: [{ who: 'Elias', text: 'A wall safe behind the painting. Four digits. Think — what stopped in this house?', dur: 5 }] as Line[],
+  safeOpen: [{ who: 'Elias', text: 'Got it. Quiet in here. Too quiet.', dur: 3 }] as Line[],
+  cellarOpen: [{ who: 'Elias', text: 'The air from down there is… warm. And it hums.', dur: 3.6 }] as Line[],
+  noFuse: [{ who: 'Elias', text: 'The breaker panel is missing a fuse. “Hid it in the kitchen.”', dur: 4.4 }] as Line[],
+  power: [{ who: 'Elias', text: 'The lights are on. Something heard that.', dur: 3.4 }] as Line[],
+  photo: [{ who: 'Elias', text: 'That’s me. That’s ME. I was here.', dur: 3.4 }] as Line[],
+  hide: [{ who: 'Elias', text: 'Don’t breathe. Don’t move.', dur: 2.2 }] as Line[],
+  stalk: [{ who: 'Elias', text: 'It moves when I look away.', dur: 2.8 }] as Line[],
+  child1: [{ who: 'Lily', text: '…shhh… he can hear you…', dur: 3 }] as Line[],
+  lilyEnd: [
+    { who: 'Lily', text: 'Eli. You grew up.', dur: 3 },
+    { who: 'Lily', text: 'She’s down there. Take my hand and I’ll show you the way.', dur: 4.2 },
+  ] as Line[],
+  mirror: [{ who: 'Elias', text: 'Behind me— no. Nothing.', dur: 2.4 }] as Line[],
+};
+
+export const CHAPTERS = [
+  { id: 1, title: 'THE ARRIVAL', blurb: 'A call from a number that stopped existing in 1994.', ready: true },
+  { id: 2, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s history, the Caretaker, the second floor.', ready: false },
+  { id: 3, title: 'THE FOREST HAS EYES', blurb: 'Deeper into the trees. Something moves with you.', ready: false },
+  { id: 4, title: 'BENEATH THE SILENCE', blurb: 'The facility. The Board. The ear.', ready: false },
+  { id: 5, title: 'THE TRUTH', blurb: 'Choose who stays quiet.', ready: false },
+];
