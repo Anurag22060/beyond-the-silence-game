@@ -7,7 +7,7 @@ import { Hud } from './Hud';
 import { Overlays } from './Overlays';
 import { SettingsPanel } from './Settings';
 import { TouchControls } from './Touch';
-import { tryFullscreen, isFullscreen } from './fs';
+import { tryFullscreen, isFullscreen, installKeyboardGuard, keyboardSeen } from './fs';
 
 
 export function App() {
@@ -42,9 +42,10 @@ function Grain() { return <div className="grain" aria-hidden />; }
 /** On iPad a swipe-down leaves fullscreen. Pause so stray touches do not hurt, and offer a one-tap return. */
 function FullscreenGuard() {
   useEffect(() => {
+    installKeyboardGuard();
     const f = () => {
       const s = ui.get();
-      if (s.touch && !isFullscreen() && s.screen === "playing" && s.overlay === "none") game.openPause();
+      if (s.touch && !keyboardSeen && !isFullscreen() && s.screen === "playing" && s.overlay === "none") game.openPause();
     };
     document.addEventListener("fullscreenchange", f);
     document.addEventListener("webkitfullscreenchange", f);
