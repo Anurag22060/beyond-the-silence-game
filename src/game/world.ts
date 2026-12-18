@@ -15,6 +15,7 @@ import { buildVillage2, buildMountains, newClearing, INTERIORS } from './village
 import { audio } from './audio';
 import { mergeStatic } from './merge';
 
+import { chunkInstanced } from './chunk';
 export interface WorldOpts { trees: number; quality: 'low' | 'medium' | 'high' }
 
 export const BOUNDS = { minX: -76, maxX: 112, minZ: -84, maxZ: 72 };
@@ -229,8 +230,9 @@ function buildForest(B: Builder, M: M, opts: WorldOpts) {
     B.col.addCenter(x, z, 0.8 * sc, 0.8 * sc);
   }
   trunks.count = ip; canopy.count = ip; deads.count = id;
-  for (const m of [trunks, canopy, deads]) { m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.instanceMatrix.needsUpdate = true; B.add(m); }
+  for (const m of [trunks, canopy, deads]) { m.castShadow = false; m.receiveShadow = false; m.instanceMatrix.needsUpdate = true; }
   if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true;
+  for (const m of [trunks, canopy, deads]) for (const c of chunkInstanced(m)) B.add(c);
 }
 
 /** Non-enterable village house: boarded door, dark windows, gabled roof. */

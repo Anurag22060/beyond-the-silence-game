@@ -81,6 +81,7 @@ Verified in headless Microsoft Edge (software rendering) with scripted tests:
 - The distant mountain ring is a backdrop that I could not confirm is visible through the fog in my test renders.
 - Asset unloading between chapters isn't needed yet (one chapter); the architecture builds/disposes a level per session.
 - Graphics presets scale texture size, tree count, lights, rain and shadows; "Auto" lowers quality if FPS stays under ~26.
+- Performance pass (measured with renderer stats in headless software rendering, so draw calls and triangles are real, frame rates are not): trees are split into spatial chunks so off-screen forest is culled (Chapter 5 medium: about 135k to 27k triangles; Chapter 1 medium: about 165k to 97k). Rebuilding a level no longer leaks GPU geometry or the figure texture. Real-device FPS is still unmeasured.
 
 ## Project layout
 ```

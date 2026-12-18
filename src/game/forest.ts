@@ -1,3 +1,4 @@
+import { chunkInstanced } from './chunk';
 import * as THREE from 'three';
 import { Builder } from './builder';
 import { bx, cyl, mesh, M } from './models';
@@ -70,8 +71,9 @@ export function buildForest3(B: Builder, M: M, G: GameAPI, trees: number) {
     B.col.addCenter(x, z, 0.8 * sc, 0.8 * sc); placed.push([x, z]); n++;
   }
   trunks.count = n; canopy.count = n;
-  for (const m of [trunks, canopy]) { m.frustumCulled = false; m.instanceMatrix.needsUpdate = true; B.add(m); }
+  for (const m of [trunks, canopy]) m.instanceMatrix.needsUpdate = true;
   if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true;
+  for (const m of [trunks, canopy]) for (const c of chunkInstanced(m)) B.add(c);
 
   // rocks
   for (let i = 0; i < 40; i++) {

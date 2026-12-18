@@ -9,7 +9,9 @@ import { LINES } from './data';
 const H = 3.2, OH = 6.4;
 export const SAFE_CODE = '0347';
 
+let silTex: THREE.CanvasTexture | null = null;
 function silhouetteTexture(): THREE.CanvasTexture {
+  if (silTex) return silTex;
   const c = document.createElement('canvas'); c.width = 128; c.height = 256;
   const g = c.getContext('2d')!;
   g.clearRect(0, 0, 128, 256);
@@ -17,7 +19,7 @@ function silhouetteTexture(): THREE.CanvasTexture {
   g.fillRect(58, 60, 12, 24); g.beginPath(); g.moveTo(40, 80); g.lineTo(88, 80); g.lineTo(80, 170); g.lineTo(48, 170); g.closePath(); g.fill();
   g.fillRect(30, 80, 9, 130); g.fillRect(89, 80, 9, 130); g.fillRect(52, 170, 9, 86); g.fillRect(68, 170, 9, 86);
   g.fillStyle = '#e8f0ff'; g.fillRect(52, 34, 9, 3); g.fillRect(68, 34, 9, 3);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; silTex = t; return t;
 }
 
 export function buildHouse(B: Builder, M: M, G: GameAPI, T: TexSet) {

@@ -164,7 +164,9 @@ export class Game implements GameAPI {
   private clearLevel() {
     if (this.world) {
       this.scene.remove(this.world.B.group);
-      this.world.B.group.traverse(o => { const m = o as THREE.Mesh; if (m.geometry && !(m.geometry as any).__shared) { /* geometries are cached/shared; leave */ } });
+      // free GPU buffers of the old level (three re-uploads on demand if a shared geometry is reused)
+      const seen = new Set<THREE.BufferGeometry>();
+      this.world.B.group.traverse(o => { const m = o as THREE.Mesh; if (m.geometry && !seen.has(m.geometry)) { seen.add(m.geometry); m.geometry.dispose(); } if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); });
     }
     if (this.caretaker) { this.caretaker.despawn(); this.scene.remove(this.caretaker.rig.root); }
     if (this.watcher) this.scene.remove(this.watcher.rig.root);
