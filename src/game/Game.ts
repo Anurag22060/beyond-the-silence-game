@@ -6,8 +6,9 @@ import { makeTextures, TexSet } from './textures';
 import { buildWorld, World, CELLAR_X } from './world';
 import { Caretaker, LostChild, Nav, Watcher, PlayerView } from './enemies';
 import { Director } from './director';
-import { DOCS, ITEMS, LINES, Line, OBJECTIVES, OBJECTIVES2, RECIPES } from './data';
+import { DOCS, ITEMS, LINES, Line, OBJECTIVES, OBJECTIVES2, OBJECTIVES3, RECIPES } from './data';
 import { FACILITY_START } from './facility';
+import { FOREST_START, DRIVER } from './forest';
 import type { GameAPI, HideSpot, Lamp } from './types';
 import { SAFE_CODE } from './house';
 import type { Door } from './builder';
@@ -179,7 +180,7 @@ export class Game implements GameAPI {
     this.nav = new Nav(B.waypoints, B.links, B.col);
     this.caretaker = new Caretaker(this.nav, B.col, B.doors, B.hideSpots, this.world.M, this.scene);
     if (this.flags['chapter'] === 2) this.caretaker.setHollow(this.world.M);
-    this.caretaker.enabledNode = n => this.flags['chapter'] === 2 ? n.area === 'facility' : n.area === 'facility' ? false : n.area === 'upper' || n.id === 'kStairIn' ? !!this.flags['unlocked:backstair'] : n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
+    this.caretaker.enabledNode = n => this.flags['chapter'] === 3 ? false : this.flags['chapter'] === 2 ? n.area === 'facility' : n.area === 'facility' ? false : n.area === 'upper' || n.id === 'kStairIn' ? !!this.flags['unlocked:backstair'] : n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
     this.caretaker.onCaught = () => {
       // Mercy: the first two grabs wound and shake him off; he withdraws for a long breather. The third is fatal.
       this.catches++;
@@ -197,6 +198,7 @@ export class Game implements GameAPI {
     };
     this.watcher = new Watcher(this.scene);
     this.watcher.onStrike = () => this.hurt(35, 'watcher');
+    this.watcher.ignoreLOS = this.flags['chapter'] === 3;
     this.child = new LostChild(this.world.M, this.scene);
     this.director = new Director(this);
     this.moonMesh.position.set(-140, 190, -280);
@@ -204,15 +206,16 @@ export class Game implements GameAPI {
 
   // ------------------------------------------------------------------ session control
   newGame(chapter = 1) {
-    this.flags = chapter === 2 ? { chapter: 2 } : {}; this.inv = []; this.objIdx = 0; this.statsDeaths = 0;
+    this.flags = chapter >= 2 ? { chapter } : {}; this.inv = []; this.objIdx = 0; this.statsDeaths = 0;
     ui.set({ journal: [], inventory: [], hasFlashlight: false, flashlightOn: false, battery: 100, health: 100, stamina: 100, hidden: false, overlay: 'none', danger: 0, awareness: 0, prompt: '', subtitle: null });
     Object.assign(this.p, { x: 1.2, z: 58.5, yaw: 0.1, pitch: 0, health: 100, stamina: 100, hidden: null, flashOn: false, battery: 100, hasFlashlight: false, crouch: 0, vy: 0, y: 0 });
     if (chapter === 2) Object.assign(this.p, { x: FACILITY_START.x, z: FACILITY_START.z, yaw: FACILITY_START.yaw, hasFlashlight: true });
+    if (chapter === 3) Object.assign(this.p, { x: FOREST_START.x, z: FOREST_START.z, yaw: FOREST_START.yaw, hasFlashlight: true });
     this.buildLevel(false);
-    if (chapter === 2) { this.give('battery', 2); this.give('bandage', 1); ui.set({ hasFlashlight: true }); }
+    if (chapter >= 2) { this.give('battery', 2); this.give('bandage', 1); ui.set({ hasFlashlight: true }); }
     this.lastCheckpointPos = { x: this.p.x, z: this.p.z, yaw: this.p.yaw };
     this.beginPlay();
-    this.director.handle(chapter === 2 ? 'start2' : 'start');
+    this.director.handle(chapter === 3 ? 'start3' : chapter === 2 ? 'start2' : 'start');
     this.setObjective(0, true);
     localStorage.removeItem(SAVE_KEY); ui.set({ hasSave: false });
   }
@@ -238,7 +241,7 @@ export class Game implements GameAPI {
   private beginPlay() {
     this.catches = 0;
     this.playing = true; this.dying = 0; this.time = 0;
-    ui.set({ screen: 'playing', overlay: 'none', fade: 0, prompt: '', chapterNo: this.flags['chapter'] === 2 ? 2 : 1 });
+    ui.set({ screen: 'playing', overlay: 'none', fade: 0, prompt: '', chapterNo: this.flags['chapter'] ?? 1 });
     audio.init(); audio.resume(); audio.setSilence(false); this.applyAudioSettings();
     input.enabled = true; input.lock();
   }
@@ -342,7 +345,7 @@ export class Game implements GameAPI {
   setObjective(i: number, silent = false) {
     if (i < this.objIdx && !silent) return;
     this.objIdx = Math.max(this.objIdx, i);
-    ui.set({ objective: (this.flags['chapter'] === 2 ? OBJECTIVES2 : OBJECTIVES)[this.objIdx] });
+    ui.set({ objective: (this.flags['chapter'] === 3 ? OBJECTIVES3 : this.flags['chapter'] === 2 ? OBJECTIVES2 : OBJECTIVES)[this.objIdx] });
     if (!silent) { this.toast('Objective updated'); audio.ding(); }
   }
 
@@ -421,7 +424,8 @@ export class Game implements GameAPI {
   inHouse() { return (this.p.x > -14 && this.p.x < 14 || this.p.x > 186 && this.p.x < 214) && this.p.z > -70 && this.p.z < -40; }
   inCellar() { return this.p.x > CELLAR_X && this.p.x < 150; }
   inUpper() { return this.p.x > 150 && this.p.x < 250; }
-  inFacility() { return this.p.x > 250; }
+  inFacility() { return this.p.x > 250 && this.p.x < 440; }
+  inForest() { return this.p.x >= 440; }
   coldArea() { return this.inCellar() || this.inFacility(); }
   /** Is the world position within the player's view cone? (cos threshold) */
   inView(x: number, z: number, cos = 0.7): boolean {
@@ -518,6 +522,7 @@ export class Game implements GameAPI {
   update(dt: number) {
     this.time += dt;
     const p = this.p;
+    if (this.flags['pin']) { p.x = DRIVER.x; p.z = DRIVER.z; p.vx = p.vz = 0; }
     // ---------- dying cinematic ----------
     if (this.dying > 0) {
       this.dying += dt;

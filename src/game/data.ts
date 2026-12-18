@@ -8,6 +8,9 @@ export const ITEMS: Record<string, ItemDef> = {
   gateKey: { id: 'gateKey', name: 'Estate Gate Key', desc: 'Black iron, tagged “H. ESTATE – MAIN GATE”. The tag is warm to the touch.', glyph: '🗝', kind: 'key' },
   studyKey: { id: 'studyKey', name: 'Brass Key', desc: 'A small brass key with a child’s sticker of a moon on the bow. Opens the nursery.', glyph: '🗝', kind: 'key' },
   cellarKey: { id: 'cellarKey', name: 'Cellar Key', desc: 'Long, cold, and rusted at the teeth. Whatever it opens was meant to stay shut.', glyph: '🗝', kind: 'key' },
+  fuelCan: { id: 'fuelCan', name: 'Fuel Can', desc: 'A dented red jerrycan, mostly full. It sloshes when you move.', glyph: '⛽', kind: 'key' },
+  jeepBattery: { id: 'jeepBattery', name: 'Jeep Battery', desc: 'A heavy twelve-volt battery. Someone wrapped the terminals in cloth to keep them dry.', glyph: '▰', kind: 'key' },
+  jeepKey: { id: 'jeepKey', name: 'Jeep Key', desc: 'An army-green key tag stamped “J-4”. It was hanging on a nail as if someone expected you.', glyph: '🗝', kind: 'key' },
   maraRing: { id: 'maraRing', name: 'Silver Ring', desc: 'Mara’s. Engraved inside: “E → M”. It is cold, as if it had only just been taken off.', glyph: '◯', kind: 'story' },
   upperKey: { id: 'upperKey', name: 'Back-Stair Key', desc: 'A plain iron key on a loop of string, tagged “SERVANTS”. The back stairs behind the kitchen.', glyph: '🗝', kind: 'key' },
   masterKey: { id: 'masterKey', name: 'Silver Key', desc: 'Small and tarnished, with a tiny engraved I on the bow. For a lady’s room.', glyph: '🗝', kind: 'key' },
@@ -120,6 +123,26 @@ export const DOCS: Record<string, DocDef> = {
     id: 'f_mara', title: 'Mara — Control Room Note',
     body: `Day 90.\n\nI worked out the broadcast panel. A tone in one room pulls them there. Use it to get past, not to get ahead: they learn.\n\nThe relays are loud. Do them one at a time and then be still.\n\nThe lift at the end of the Gallery goes to Level 3. That is where he is. That is where I am.\n\nI left the emergency lamps on for you.\n\n— M.`,
   },
+  f3_mara: {
+    id: 'f3_mara', title: 'Mara — Trail Note',
+    body: `Eli.\n\nIf you are reading this you got out of the chamber, and I am not with you. I am sorry. There was only room for one on the ladder.\n\nFollow the red cloth. The forest here is not empty — it watches. Face anything that stands between the trees. It cannot move while you look at it, and it hates the light.\n\nThere is an old jeep at the end of the trail. It needs fuel, a battery and a key. They are in the ranger hut, the hunter's camp and the logger's lean-to. I hid them myself.\n\nDo not run towards a voice. Not even mine.\n\n— M.`,
+  },
+  r_log: {
+    id: 'r_log', title: 'Ranger Log — Merrow Forest',
+    body: `Day 3. The deer have gone. Then the birds.\n\nDay 6. Found marks cut into the trunks at head height. Two small holes, side by side. I stopped counting at two hundred.\n\nDay 9. They do not move when I look at them. I have stopped sleeping facing away from the door.\n\nDay 11. A lamp keeps them back. A flashlight keeps them back harder. Keep the beam on them and they leave.\n\nI am taking the fuel to the road. If I do not come back, the jeep is at the end of the trail. Do not wait for dawn. There is no dawn here.`,
+  },
+  c_diary: {
+    id: 'c_diary', title: 'Hunter’s Diary',
+    body: `We came for elk.\n\nThe fire keeps burning without wood. Tom says it is the Board's gas line under the clearing. Tom has not blinked in an hour.\n\nSomething keeps standing at the edge of the light. Whenever I turn to look, it is a tree. Whenever I turn away, it is closer.\n\nI left the battery in the crate by the tent. It still works. The jeep is east along the trail. I cannot make myself go.`,
+  },
+  l_notes: {
+    id: 'l_notes', title: 'Logger’s Notes',
+    body: `The company says the Hale Estate owns every tree for ten miles. They do not say what the trees are for.\n\nWe cut a clearing. By morning it had grown back, and the new trunks had holes in them. Two to a trunk. Wet.\n\nI hung the jeep key on the nail by the door, where the next man can find it. If you are the next man: get in the jeep. Do not look back.\nNot even once.`,
+  },
+  j_plate: {
+    id: 'j_plate', title: 'Stencil on the Jeep Door',
+    body: `J-4 — ESTATE MOTOR POOL\n\nTO MERROW'S END: 11 KM.\nTO THE HALE HOUSE: 11 KM.\n\nScratched underneath, in a hand you know:\n\n“It is the same road both ways.”`,
+  },
   f_lift: {
     id: 'f_lift', title: 'Lift B — Plaque',
     body: `LIFT B — LEVEL 3: THE CHAMBER\n\nBOARD PERSONNEL ONLY.\n\nScratched beneath, fresh:\n\n“ELI — IF YOU HEAR YOUR OWN VOICE DOWN THERE, THAT IS NOT YOU.”`,
@@ -227,10 +250,34 @@ export const LINES2 = {
   ] as Line[],
 };
 
+export const OBJECTIVES3 = [
+  'Follow the red markers north through the forest.',
+  'Find what the jeep needs: fuel, a battery and a key. They are hidden at the ranger hut, the hunter’s camp and the logger’s lean-to.',
+  'You have everything. Get back to the jeep at the end of the trail.',
+];
+
+export const LINES3 = {
+  start: [
+    { who: 'Elias', text: 'Cold air. Wet earth. A ladder behind me, and no memory of climbing it.', dur: 4.2 },
+    { who: 'Elias', text: 'Red cloth, tied to a trunk. Mara. She always marked the way.', dur: 3.6 },
+  ] as Line[],
+  go: [{ who: 'Elias', text: 'Whatever is out here, it knows I am here. The trees are too still.', dur: 4 }] as Line[],
+  hut: [{ who: 'Elias', text: 'A ranger’s hut. Someone lived here until it got too quiet.', dur: 3.4 }] as Line[],
+  camp: [{ who: 'Elias', text: 'A campfire, still burning. Nobody is here.', dur: 3.2 }] as Line[],
+  lean: [{ who: 'Elias', text: 'A lean-to with a table. A nail by the door, and a key on it.', dur: 3.6 }] as Line[],
+  jeep: [{ who: 'Elias', text: 'A jeep. Old, green, waiting. Like everything else out here.', dur: 3.4 }] as Line[],
+  firstWatcher: [{ who: 'Elias', text: 'Something is standing between the trees. It was not there a second ago. Keep looking at it.', dur: 4.4 }] as Line[],
+  part: (n: number) => [{ who: 'Elias', text: n < 3 ? `That is ${n} of 3.` : 'That is all three. Back to the jeep.', dur: 2.8 }] as Line[],
+  crank: [{ who: 'Elias', text: 'Come on. Come on.', dur: 2.4 }] as Line[],
+  mara: [
+    { who: 'Mara', text: 'Drive, Eli. Do not stop for anything that knows your name.', dur: 4.2 },
+  ] as Line[],
+};
+
 export const CHAPTERS = [
   { id: 1, title: 'THE ARRIVAL', blurb: 'A call from a number that stopped existing in 1994.', ready: true },
   { id: 2, title: 'THE LISTENING ROOMS', blurb: 'Below the steel door. Something blind that hears everything.', ready: true },
-  { id: 3, title: 'THE FOREST HAS EYES', blurb: 'Deeper into the trees. Something moves with you.', ready: false },
+  { id: 3, title: 'THE FOREST HAS EYES', blurb: 'Deeper into the trees. Something moves with you.', ready: true },
   { id: 4, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s last night, replayed.', ready: false },
   { id: 5, title: 'THE TRUTH', blurb: 'Choose who stays quiet.', ready: false },
 ];

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import type { Game } from './Game';
 import { audio } from './audio';
-import { LINES, LINES2 } from './data';
+import { LINES, LINES2, LINES3 } from './data';
 import { SPEAKERS } from './facility';
+import { FOREST_BOX, JEEP } from './forest';
 import { ui } from './store';
 import { CELLAR_X } from './world';
 import { OX } from './upper';
@@ -52,6 +53,36 @@ export class Director {
   handle(name: string, ...a: any[]) {
     const g = this.g, B = this.B(), f = g.flags;
     switch (name) {
+      case 'start3': {
+        g.say(LINES3.start); g.checkpoint();
+        this.after(1.2, () => audio.thump(0.4, 38));
+        this.after(10, () => g.toast('Face a Watcher to freeze it. Your flashlight (F) drives it off.'));
+        break;
+      }
+      case 'jeepMissing': {
+        const m = a[0] as string[]; const names: Record<string, string> = { fuelCan: 'fuel', jeepBattery: 'a battery', jeepKey: 'the key' };
+        g.toast('The jeep still needs: ' + m.map(i => names[i]).join(', ') + '.');
+        break;
+      }
+      case 'jeepStart': {
+        if (f['driving']) break; f['driving'] = true;
+        g.take('fuelCan'); g.take('jeepBattery'); g.take('jeepKey');
+        if (g.watcher.active) g.watcher.vanish('gone', true);
+        g.teleport(499.0, -141.6, 0, 800);
+        this.after(0.9, () => { f['pin'] = true; });
+        this.after(1.2, () => { g.say(LINES3.crank); audio.rattle([JEEP.x, 1, JEEP.z]); g.shake(0.3); });
+        this.after(3.2, () => { audio.rattle([JEEP.x, 1, JEEP.z]); audio.electrical([JEEP.x, 1, JEEP.z]); g.shake(0.35); });
+        this.after(5.0, () => { audio.thump(0.9, 40); audio.powerOn(); audio.stinger(0.6); g.shake(0.6); });
+        this.after(6.5, () => { const p = g.p; g.watcher.yawFixed = null; g.watcher.show(p.x + 2, p.z - 13, 'stand', 6); audio.whisper([p.x, 1.5, p.z - 13], 0.2); });
+        this.after(8.0, () => { g.say(LINES3.mara); const p = g.p; g.watcher.show(p.x - 7, p.z - 11, 'stand', 5); });
+        this.after(10.5, () => { const p = g.p; g.watcher.show(p.x + 6, p.z - 9, 'stand', 4); audio.thump(0.5, 44); });
+        this.after(13, () => {
+          f['pin'] = false; f['chapter3Complete'] = true; g.checkpoint(); f['pin'] = true;
+          ui.set({ overlay: 'none', fade: 1, fadeSlow: true }); audio.stinger(0.9);
+          window.setTimeout(() => { audio.setSilence(true); f['pin'] = false; ui.set({ overlay: 'chapterEnd' }); document.exitPointerLock?.(); }, 3200);
+        });
+        break;
+      }
       case 'start2': {
         g.say(LINES2.start); g.checkpoint();
         this.after(1.2, () => audio.thump(0.5, 40));
@@ -116,6 +147,10 @@ export class Director {
         else if (item === 'upperKey') { g.toast('“SERVANTS.” The back stairs, behind the kitchen.'); g.checkpoint(); }
         else if (item === 'masterKey') { g.toast('A small silver key. Which door in this house is for a lady?'); g.checkpoint(); }
         else if (item === 'fuse') { g.toast('A heavy ceramic fuse.'); g.checkpoint(); }
+        else if (item === 'fuelCan' || item === 'jeepBattery' || item === 'jeepKey') {
+          const n = ['fuelCan', 'jeepBattery', 'jeepKey'].filter(i => g.has(i)).length; g.say(LINES3.part(n));
+          if (n >= 3) g.setObjective(2); g.checkpoint();
+        }
         else if (item === 'photoA' || item === 'photoB') g.toast('Half a photograph. Its other half must be somewhere.');
         void id; break;
       }
@@ -226,7 +261,7 @@ export class Director {
   }
 
   spawnCaretaker(far = false, node?: string) {
-    const g = this.g; if (g.caretaker.active) return;
+    const g = this.g; if (g.caretaker.active || g.flags['chapter'] === 3) return;
     let id = node ?? 'kitchen';
     if (g.flags['chapter'] === 2) {
       const cands = g.nav.nodes.filter(n => n.area === 'facility' && Math.hypot(n.x - g.p.x, n.z - g.p.z) > 22);
@@ -239,9 +274,34 @@ export class Director {
     audio.thump(0.6, 42);
   }
 
+  private fwT = 22; private fwN = 0;
+  /** Chapter 3: Watchers close in on the player, more often as the parts are collected. */
+  private forestWatch(dt: number) {
+    const g = this.g, p = g.p, f = g.flags;
+    if (g.watcher.active || g.time < this.graceUntil || !g.inForest()) return;
+    this.fwT -= dt; if (this.fwT > 0) return;
+    const parts = ['fuelCan', 'jeepBattery', 'jeepKey'].filter(i => g.has(i)).length;
+    this.fwT = Math.max(16, 36 - parts * 6) + Math.random() * 14;
+    const fw = g.forward(); const a = (Math.random() - 0.5) * 1.6;
+    const c = Math.cos(a), s = Math.sin(a); const d = this.fwN === 0 ? 20 : 17 + Math.random() * 6;
+    let x = p.x + (fw.x * c - fw.z * s) * d, z = p.z + (fw.x * s + fw.z * c) * d;
+    const F = FOREST_BOX; x = Math.max(F.minX + 3, Math.min(F.maxX - 3, x)); z = Math.max(F.minZ + 3, Math.min(F.maxZ - 3, z));
+    if (Math.hypot(x - p.x, z - p.z) < 11) return;
+    const stalk = this.fwN > 0 && Math.random() < 0.65; g.watcher.yawFixed = null;
+    g.watcher.show(x, z, stalk ? 'stalk' : 'stand', stalk ? 60 : 16);
+    audio.whisper([x, 1.5, z], 0.2);
+    if (this.fwN === 0) g.say(LINES3.firstWatcher);
+    this.fwN++; void f;
+  }
+
   private zone(id: string) {
     const g = this.g, f = g.flags, p = g.p, B = this.B();
     switch (id) {
+      case 'forGo': f['forGo'] = true; g.say(LINES3.go); g.setObjective(1); g.checkpoint(); break;
+      case 'forHut': g.say(LINES3.hut); break;
+      case 'forCamp': g.say(LINES3.camp); break;
+      case 'forLean': g.say(LINES3.lean); break;
+      case 'forJeep': g.say(LINES3.jeep); break;
       case 'fHub': {
         g.say(LINES2.hub); g.setObjective(1); g.checkpoint(); this.glitch('f_h1', 1.8);
         this.after(14, () => { if (!g.caretaker.active) { g.caretaker.spawn('f_gal4'); f['caretakerSpawned'] = true; audio.thump(0.5, 38); } });
@@ -436,6 +496,7 @@ export class Director {
     for (const f of this.fall) {
       if (f.obj.position.y > 0.05) { f.vy -= 9.8 * dt; f.obj.position.y += f.vy * dt; f.obj.rotation.x += f.spin * dt * 2; f.obj.position.z += dt * 0.6; if (f.obj.position.y <= 0.05) { f.obj.position.y = 0.05; audio.fall([f.obj.position.x, 0.1, f.obj.position.z]); } }
     }
+    if (g.flags['chapter'] === 3 && g.flags['forGo'] && !g.flags['driving']) this.forestWatch(dt);
     // random event scheduling
     if (g.p.hidden && g.caretaker.state !== 'search' && g.time - 0 < 0) return;
     this.tension = Math.min(1, this.tension + dt / 120);

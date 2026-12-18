@@ -8,6 +8,7 @@ import { buildHouse } from './house';
 import { buildCellar } from './cellar';
 import { buildUpper, UPPER_X as UX } from './upper';
 import { buildFacility, FAC_X } from './facility';
+import { buildForest3, FOR_X, FOREST_INTERIORS } from './forest';
 import { buildVillage2, buildMountains, newClearing, INTERIORS } from './village2';
 import { audio } from './audio';
 import { mergeStatic } from './merge';
@@ -113,6 +114,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   buildFacility(B, M, G, T);
   buildVillage2(B, M, G);
   buildMountains(B);
+  buildForest3(B, M, G, opts.trees);
 
   B.named.mergeStats = mergeStatic(B.group);
 
@@ -143,6 +145,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   B.zone('tapeRoom', CELLAR_X + 14, CELLAR_X + 26, -47, -33);
 
   const surfaceAt = (x: number, z: number): 'dirt' | 'wood' | 'tile' | 'road' => {
+    if (x > FOR_X) return 'dirt';
     if (x > FAC_X) return 'tile';
     if (x > UX) return 'wood';
     if (x > 33.4 && x < 46.6 && z > -5.7 && z < -2.3) return 'wood';
@@ -155,6 +158,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
     return 'dirt';
   };
   const indoorAt = (x: number, z: number): number => {
+    if (x > FOR_X) { for (const [a, b, c, d] of FOREST_INTERIORS) if (x > a && x < b && z > c && z < d) return 1; return 0; }
     if (x > CELLAR_X) return 1;
     for (const [a, b, c, d] of INTERIORS) if (x > a && x < b && z > c && z < d) return 1;
     if (x > -14 && x < 14 && z > -70.1 && z < -39.9) return 1;

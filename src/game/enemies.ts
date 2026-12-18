@@ -373,7 +373,7 @@ export class Watcher {
   private opacity = 0; private seen = 0; private life = 0; private dead = false; private target = 0;
   onStrike: (() => void) | null = null;
   onVanish: ((why: string) => void) | null = null;
-  hops = 0;
+  hops = 0; ignoreLOS = false;
   constructor(scene: THREE.Scene) { this.rig = buildWatcher(); this.rig.root.visible = false; scene.add(this.rig.root); }
 
   show(x: number, z: number, mode: WMode, life = 60) {
@@ -396,7 +396,7 @@ export class Watcher {
     // is the player looking at it?
     const fx = -Math.sin(yawP), fz = -Math.cos(yawP);
     const cosL = (-dx * fx - dz * fz) / dist;  // direction player->watcher vs facing
-    const looking = cosL > 0.86 && !col.blocked(px, pz, this.pos.x, this.pos.z, true);
+    const looking = cosL > 0.86 && (this.ignoreLOS || !col.blocked(px, pz, this.pos.x, this.pos.z, true));
     const desiredYaw = Math.atan2(dx, dz);
     if (this.mode !== 'window' || dist < 14) { let da = desiredYaw - this.yaw; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; this.yaw += da * Math.min(1, dt * 4); }
     if (this.mode === 'window') this.yaw = this.yawFixed ?? this.yaw;

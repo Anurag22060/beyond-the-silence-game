@@ -104,7 +104,7 @@ function Menu() {
           <button className="menu-item" onClick={() => ui.set({ screen: 'credits' })}>Credits</button>
         </nav>
       </div>
-      <div className="menu-foot">Chapters One and Two · Playable build · v0.2</div>
+      <div className="menu-foot">Chapters One to Three · Playable build · v0.3</div>
     </div>
   );
 }
@@ -124,7 +124,7 @@ function Chapters() {
                 {!c.ready && <span className="tag">In development</span>}
               </div>
               {c.ready && <div className="chapter-actions">
-                <button className="btn" onClick={() => { if (c.id === 2) { audio.init(); game.newGame(2); } else ui.set({ screen: 'intro' }); }}>Start</button>
+                <button className="btn" onClick={() => { if (c.id === 2 || c.id === 3) { audio.init(); game.newGame(c.id); } else ui.set({ screen: 'intro' }); }}>Start</button>
                 {hasSave && <button className="btn ghost" onClick={() => { audio.init(); game.continueGame(); }}>Continue</button>}
               </div>}
             </div>
