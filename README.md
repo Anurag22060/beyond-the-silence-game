@@ -75,7 +75,7 @@ Verified in headless Microsoft Edge (software rendering) with scripted tests:
 
 ## Known limitations
 - Characters and props are stylised procedural models, not high-fidelity GLB art; visuals are atmospheric but not photoreal.
-- All five chapters exist, but later chapters are shorter and less polished than Chapter One. The Chapter 1 ending choice does not yet change Chapter 5. The Chapter 3 jeep escape is a short scripted sequence, not a drivable vehicle.
+- All five chapters exist, but later chapters are shorter and less polished than Chapter One. The Chapter 1 choice (take Lily's hand or step back) changes Chapter 5's dialogue and the ending epilogue only, not the puzzles or enemies; it is remembered in the browser, and starting Chapter 5 without having played Chapter 1 uses neutral text. The Chapter 3 jeep escape is a short scripted sequence, not a drivable vehicle.
 - Voices are subtitles + synthesised garbled radio/phone audio; there is no recorded voice acting.
 - The Lost Child guides but does not yet *mislead*. The Caretaker only hunts inside the Hale house; the village is explored without him (the Watcher and Lily haunt it).
 - The distant mountain ring is a backdrop that I could not confirm is visible through the fog in my test renders.

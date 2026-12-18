@@ -76,7 +76,7 @@ export class Director {
     if (name.startsWith('ending:')) { this.ending5(name.slice(7)); return; }
     switch (name) {
       case 'start5': {
-        g.say(LINES5.start); g.checkpoint(); this.after(1.3, () => audio.thump(0.4, 36));
+        const lc = this.lilyChoice(); f['lily'] = lc; g.say(LINES5.start); if (lc !== 'none') this.after(8, () => g.say(LINES5.lily[lc as 'take' | 'refuse'])); g.checkpoint(); this.after(1.3, () => audio.thump(0.4, 36));
         this.after(10, () => g.toast('The Hollow hears everything. Crouch (C) and stay still when it is near.'));
         break;
       }
@@ -387,7 +387,7 @@ export class Director {
       case 'cHub': if (!f['hubSeen']) { f['hubSeen'] = true; g.say(LINES5.hub); g.setObjective(1); g.checkpoint(); this.after(14, () => this.spawnCaretaker(true)); } break;
       case 'cCells': g.say(LINES5.cells); break;
       case 'cCon': g.say(LINES5.con); break;
-      case 'cPit': if (!f['pitSeen']) { f['pitSeen'] = true; g.say(LINES5.pit); audio.garbledVoice(3.5, [700, 1.5, -94]); g.shake(0.4); g.setObjective(2); g.checkpoint(); } break;
+      case 'cPit': if (!f['pitSeen']) { f['pitSeen'] = true; g.say(LINES5.pit); if (f['lily'] === 'take' || f['lily'] === 'refuse') this.after(7, () => g.say(LINES5.pitLily[f['lily'] as 'take' | 'refuse'])); audio.garbledVoice(3.5, [700, 1.5, -94]); g.shake(0.4); g.setObjective(2); g.checkpoint(); } break;
       case 'forGo': f['forGo'] = true; g.say(LINES3.go); g.setObjective(1); g.checkpoint(); break;
       case 'forHut': g.say(LINES3.hut); break;
       case 'forCamp': g.say(LINES3.camp); break;
@@ -559,9 +559,14 @@ export class Director {
     this.after(10, () => { ui.set({ overlay: 'choice', choiceId: 'lily' }); (window as any).__game?.canvas; document.exitPointerLock?.(); });
   }
 
+  lilyChoice(): string {
+    try { const v = localStorage.getItem('bts.lily.v1'); return v === 'take' || v === 'refuse' ? v : 'none'; } catch { return 'none'; }
+  }
+
   private ending(opt: string) {
     const g = this.g;
     g.flags['endingHand'] = opt === 'take'; g.flags['chapter1Complete'] = true; ui.set({ endingFlag: opt });
+    try { localStorage.setItem('bts.lily.v1', opt); } catch { /* ignore */ }
     g.checkpoint();
     ui.set({ overlay: 'none', fade: 1, fadeSlow: true });
     audio.thump(0.8, 38); audio.stinger(0.9);

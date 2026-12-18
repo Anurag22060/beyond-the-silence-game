@@ -157,14 +157,22 @@ function Choice() {
   );
 }
 
+const LILY_CODA: Record<string, Record<string, string>> = {
+  answer: { take: 'Somewhere in the quiet, a small hand closes around yours. Lily was never going to let you go alone.', refuse: 'You answered the voice, and the child you once stepped back from is the only one who does not answer.' },
+  seal: { take: 'As the door closes, a child’s laugh drifts after you. Not afraid. Finally, not alone.', refuse: 'The seal holds. Behind it, a small figure sits and waits, as she has always done.' },
+  together: { take: 'In the car, the back seat is cold. Mara looks at the empty place beside her and says, “She came too, didn’t she?”', refuse: 'You drive until dawn. Mara never asks about the child, and you never say what you left behind.' },
+};
+
 function FinalEnd() {
   const e = useUI(s => s.ending5);
   const info = ENDINGS[e] ?? ENDINGS.answer;
+  const lily = game.director.lilyChoice() as 'take' | 'refuse' | 'none';
   return (
     <div className="chapter-end">
       <p className="muted">END OF CHAPTER FIVE</p>
       <h1>{info.title}</h1>
       <p className="cliff">{info.text}</p>
+      {lily !== 'none' && <p className="cliff">{LILY_CODA[e]?.[lily]}</p>}
       <p className="muted">There are three endings. Replay the chapter from Chapter Select to see the others.</p>
       <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
     </div>

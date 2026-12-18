@@ -26,7 +26,7 @@ She went underground to take someone's place. Her message on the tape is both a 
 **The mystery (layered).**
 1. *Ch.1:* the village is empty, something keeps the house; the chamber is real.
 2. *Ch.1 reveal:* Elias is in the 1993 photograph. He was here as a toddler. The chamber *answered* him — and went quiet. That is what "it" wants: someone who can make it quiet.
-3. *Later chapters:* the Board, the facility beneath the village, Mara's sacrifice, and who stays silent at the end (multiple endings; the Ch.1 choice — take Lily's hand or step back — is stored in the save).
+3. *Later chapters:* the Board, the facility beneath the village, Mara's sacrifice, and who stays silent at the end (multiple endings; the Ch.1 choice — take Lily's hand or step back — is stored in the browser and colours Chapter 5's dialogue and ending epilogue).
 
 **Clues are fair.** Safe code `0347` is deducible: the photograph's back says *"She stopped when the clock did"*; the dining-room clock is stopped at 3:47; Dr. Hale's journal explains why the kitchen fuse matters.
 

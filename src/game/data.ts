@@ -362,6 +362,14 @@ export const LINES5 = {
     { who: 'Mara', text: 'I know. Now be quiet. It is listening. Meet me at the hatch when it is done.', dur: 4.2 },
   ] as Line[],
   part: [{ who: 'Elias', text: 'The Quiet. It is warm, like something sleeping.', dur: 3 }] as Line[],
+  lily: {
+    take: [{ who: 'Lily', text: '(a whisper, close) You held my hand once. I remember where it is warm. I will stay near.', dur: 4.6 }] as Line[],
+    refuse: [{ who: 'Elias', text: 'I stepped back from a child in the dark. Down here, nothing forgets that.', dur: 4.2 }] as Line[],
+  },
+  pitLily: {
+    take: [{ who: 'Listener', text: '(in Lily’s voice) He took my hand, you know. He could take mine again.', dur: 4 }] as Line[],
+    refuse: [{ who: 'Listener', text: '(in Lily’s voice) You stepped back, Eli. It is all right. I learned to be alone.', dur: 4 }] as Line[],
+  },
   pit: [
     { who: 'Listener', text: '(in Elias’s voice) Hello, Eli. I have been practising.', dur: 3.8 },
     { who: 'Mara', text: '(faint, from somewhere) Do not answer it.', dur: 3 },
