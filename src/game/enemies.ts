@@ -127,7 +127,8 @@ export class Caretaker {
 
   planTo(x: number, z: number) {
     this.route = [];
-    if (this.nav.clear(this.pos.x, this.pos.z, x, z)) { this.route.push({ x, z }); return; }
+    const ax = (v: number) => (v > 150 ? 2 : v > 80 ? 1 : 0);
+    if (ax(this.pos.x) === ax(x) && this.nav.clear(this.pos.x, this.pos.z, x, z)) { this.route.push({ x, z }); return; }
     const a = this.nav.nearest(this.pos.x, this.pos.z, this.enabledNode, true);
     if (!a) { this.route.push({ x, z }); return; }
     // pick the closest node that can see the target AND is actually reachable from here
@@ -280,7 +281,7 @@ export class Caretaker {
       this.stride += dt * this.speed * 0.85;
       if (this.stride > 1) {
         this.stride = 0;
-        const pd = dist; if (pd < 32) audio.footstep(this.pos.x > 80 ? 'tile' : 'wood', Math.min(1, 14 / (pd + 4)), [this.pos.x, 0.1, this.pos.z], true);
+        const pd = dist; if (pd < 32) audio.footstep(this.pos.x > 80 && this.pos.x < 150 ? 'tile' : 'wood', Math.min(1, 14 / (pd + 4)), [this.pos.x, 0.1, this.pos.z], true);
       }
     }
     this.presence?.setPos(this.pos.x, 1.2, this.pos.z);
@@ -307,7 +308,7 @@ export class Caretaker {
     this.timer = 1.5 + Math.random() * 1.5;
   }
   private pickPatrol() {
-    const rooms = this.nav.nodes.filter(n => this.enabledNode(n) && n.area === 'house' && !n.id.startsWith('d') && n.id !== 'stairTop' && !this.visited.includes(n.id));
+    const rooms = this.nav.nodes.filter(n => this.enabledNode(n) && (n.area === 'house' || n.area === 'upper') && !n.id.startsWith('d') && !n.id.startsWith('u_d') && n.id !== 'stairTop' && n.id !== 'kStairIn' && !this.visited.includes(n.id));
     if (!rooms.length) this.visited = [];
     const pool = rooms.length ? rooms : this.nav.nodes.filter(n => n.area === 'house' && !n.id.startsWith('d'));
     const n = pool[Math.floor(Math.random() * pool.length)];

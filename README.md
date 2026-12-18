@@ -53,6 +53,7 @@ Hide only after you have broken line of sight — if he sees you go in, he will 
 
 ## Testing status (honest)
 Verified in headless Microsoft Edge (software rendering) with scripted tests:
+- ✔ Upper floor (kitchen back stairs, 6 rooms, 28 patrol nodes): nodes valid, the Caretaker climbs/descends and patrols both floors, stair teleports verified.
 - ✔ Full Chapter One critical path (all puzzles, doors, keys, safe code, power, tape, choice, chapter end) with zero console errors.
 - ✔ Save/continue, death/retry, inventory & item combination, hiding enter/exit, door collision, movement speeds.
 - ✔ Caretaker navigation: graph is fully connected; he reaches a stationary player in every room through closed doors (4–10 s).
@@ -67,7 +68,7 @@ Verified in headless Microsoft Edge (software rendering) with scripted tests:
 - Characters and props are stylised procedural models, not high-fidelity GLB art; visuals are atmospheric but not photoreal.
 - Only Chapter One exists; **The Hollow** and the vehicle are not implemented. Chapters 2–5 in the menu are marked "In development".
 - Voices are subtitles + synthesised garbled radio/phone audio; there is no recorded voice acting.
-- No second floor yet (the upper windows are decorative). The Lost Child guides but does not yet *mislead*.
+- The Lost Child guides but does not yet *mislead*. The village is still small (one road, a handful of houses); a river, church and wider forest are planned.
 - Asset unloading between chapters isn't needed yet (one chapter); the architecture builds/disposes a level per session.
 - Graphics presets scale texture size, tree count, lights, rain and shadows; "Auto" lowers quality if FPS stays under ~26.
 

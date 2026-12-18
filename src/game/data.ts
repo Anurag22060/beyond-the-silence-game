@@ -8,6 +8,8 @@ export const ITEMS: Record<string, ItemDef> = {
   gateKey: { id: 'gateKey', name: 'Estate Gate Key', desc: 'Black iron, tagged “H. ESTATE – MAIN GATE”. The tag is warm to the touch.', glyph: '🗝', kind: 'key' },
   studyKey: { id: 'studyKey', name: 'Brass Key', desc: 'A small brass key with a child’s sticker of a moon on the bow. Opens the nursery.', glyph: '🗝', kind: 'key' },
   cellarKey: { id: 'cellarKey', name: 'Cellar Key', desc: 'Long, cold, and rusted at the teeth. Whatever it opens was meant to stay shut.', glyph: '🗝', kind: 'key' },
+  upperKey: { id: 'upperKey', name: 'Back-Stair Key', desc: 'A plain iron key on a loop of string, tagged “SERVANTS”. The back stairs behind the kitchen.', glyph: '🗝', kind: 'key' },
+  masterKey: { id: 'masterKey', name: 'Silver Key', desc: 'Small and tarnished, with a tiny engraved I on the bow. For a lady’s room.', glyph: '🗝', kind: 'key' },
   fuse: { id: 'fuse', name: 'Ceramic Fuse', desc: '60 amp. Labelled “SUB-LEVEL – DO NOT REMOVE” in Dr. Hale’s handwriting.', glyph: '⚡', kind: 'tool' },
   photoA: { id: 'photoA', name: 'Torn Photograph (left)', desc: 'The left half of a family photograph. A tall man, a woman, and the edge of a small hand.', glyph: '▤', kind: 'story' },
   photoB: { id: 'photoB', name: 'Torn Photograph (right)', desc: 'The right half of a family photograph. A girl in a pale nightdress. Someone has scratched out her eyes.', glyph: '▤', kind: 'story' },
@@ -59,7 +61,23 @@ export const DOCS: Record<string, DocDef> = {
   },
   safe: {
     id: 'safe', title: 'Dr. Hale — Last Entry',
-    body: `I have decided to keep the cellar key where only family would think to look.\n\nLily did not run away. She went down to the grate to sing back to him and the lights in the nursery have not turned off since. The Board will send their men in the morning to “contain” the house. They will take the boy.\n\nMy wife has made a choice I cannot forgive and cannot stop. If anyone finds this — the second chamber is behind the steel door. The breaker for the lower level is missing its fuse. I hid it in the kitchen. Do not restore the power.\n\nDo not restore the power.`,
+    body: `I have decided to keep the cellar key where only family would think to look.\n\nLily did not run away. She went down to the grate to sing back to him and the lights in the nursery have not turned off since. The Board will send their men in the morning to “contain” the house. They will take the boy.\n\nMy wife has made a choice I cannot forgive and cannot stop. If anyone finds this — the second chamber is behind the steel door. The breaker for the lower level is missing its fuse. I hid it upstairs, in Ines’s room, where no one would think to look. The key to the back stairs is in the kitchen cupboard. Do not restore the power.\n\nDo not restore the power.`,
+  },
+  hale_notes: {
+    id: 'hale_notes', title: 'Dr. Hale — Research Notes',
+    body: `CHAMBER LOG, vol. 3\n\nSession 14. Subject: the boy (E.V., age 3). Stimulus: a child’s cry, recorded, played into the grate.\n\nThe chamber answered in the boy’s own voice. Then it went silent for eleven minutes. The instruments recorded no sound at all, and no sound is not zero — it is a pressure. It is something holding its breath.\n\nThe Board is pleased. I am not.\n\nMargin, in a different pen: “It only quiets for him. Keep the boy. — Chairman.”`,
+  },
+  lab: {
+    id: 'lab', title: 'Lab Sheet — Resonance Facility',
+    body: `FACILITY SURVEY — SUB-LEVEL 1 / 2\n\nLevel 1 (cellar): listening gallery. The grate is the ear.\nLevel 2 (behind the steel door): the chamber. Sealed since 1993 by order of the Board.\n\nPower: breaker panel on Level 1 only. Remove the fuse to isolate the gallery. DO NOT replace it while personnel are inside.\n\nA small note is pinned underneath: “Tobias — if the lights come on down there, he will wake. Keep everyone upstairs.”`,
+  },
+  lily2: {
+    id: 'lily2', title: 'Lily’s Diary — last page',
+    body: `Dear diary,\n\nEli cried again and the Silence cried back. It was so sad I sang to it. The lullaby. It sang the second half. Nobody ever taught it the second half.\n\nMummy hid the little silver key in my dolls’ house so Daddy would not find it. I am not allowed to say what it opens. I am going down tonight to tell him it is all right now.\n\nPlease do not be cross.\n\n— L.`,
+  },
+  ines: {
+    id: 'ines', title: 'Ines Hale — Letter, unsent',
+    body: `Augustin,\n\nI took the fuse so you could not wake it. You would have; you always do.\n\nRuth is taking the boy at dawn. I told her the back stairs, the kitchen key, the garden gate. If the Board knew, they would put him back in the chamber.\n\nI will not leave Lily. I think she has already gone to him. I will stay and keep the house quiet for as long as I can. If anyone finds this fuse, put it back only if you are sure you want to hear what answers.\n\n— I.`,
   },
   tape: {
     id: 'tape', title: 'Cassette — “ELI”',
@@ -73,7 +91,7 @@ export const OBJECTIVES = [
   'Enter the Hale house.',
   'Search the house. Find a way into the cellar.',
   'Unlock the cellar door at the back of the house.',
-  'Restore power to the lower level. A fuse is missing.',
+  'Restore power to the lower level. A fuse is missing — Dr. Hale hid it upstairs.',
   'Open the steel door at the end of the cellar.',
   'Listen to the tape.',
 ];
@@ -112,7 +130,7 @@ export const LINES = {
   safeHint: [{ who: 'Elias', text: 'A wall safe behind the painting. Four digits. Think — what stopped in this house?', dur: 5 }] as Line[],
   safeOpen: [{ who: 'Elias', text: 'Got it. Quiet in here. Too quiet.', dur: 3 }] as Line[],
   cellarOpen: [{ who: 'Elias', text: 'The air from down there is… warm. And it hums.', dur: 3.6 }] as Line[],
-  noFuse: [{ who: 'Elias', text: 'The breaker panel is missing a fuse. “Hid it in the kitchen.”', dur: 4.4 }] as Line[],
+  noFuse: [{ who: 'Elias', text: 'The breaker panel is missing a fuse. “I hid it upstairs.” The back stairs, in the kitchen?', dur: 4.4 }] as Line[],
   power: [{ who: 'Elias', text: 'The lights are on. Something heard that.', dur: 3.4 }] as Line[],
   photo: [{ who: 'Elias', text: 'That’s me. That’s ME. I was here.', dur: 3.4 }] as Line[],
   hide: [{ who: 'Elias', text: 'Don’t breathe. Don’t move.', dur: 2.2 }] as Line[],

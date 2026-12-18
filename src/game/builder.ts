@@ -247,7 +247,7 @@ export class Builder {
     });
   }
 
-  wp(id: string, x: number, z: number, area: 'house' | 'cellar' = 'house') { this.waypoints.push({ id, x, z, area }); }
+  wp(id: string, x: number, z: number, area: 'house' | 'cellar' | 'upper' = 'house') { this.waypoints.push({ id, x, z, area }); }
 
   zone(id: string, minX: number, maxX: number, minZ: number, maxZ: number, once = true) {
     this.zones.push({ id, minX, maxX, minZ, maxZ, fired: false, once });

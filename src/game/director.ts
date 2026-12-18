@@ -4,6 +4,7 @@ import { audio } from './audio';
 import { LINES } from './data';
 import { ui } from './store';
 import { CELLAR_X } from './world';
+import { OX } from './upper';
 
 interface Timer { t: number; fn: () => void }
 interface RandomEvt { id: string; w: number; cd: number; ok: () => boolean; run: () => void }
@@ -75,6 +76,8 @@ export class Director {
           g.say(LINES.gateKey); f['stalkArmed'] = true; g.checkpoint();
           this.after(2.5, () => audio.whisper([g.p.x, 1.4, g.p.z + 2], 0.12));
         } else if (item === 'studyKey') g.toast('A moon sticker on the bow. A child’s room?');
+        else if (item === 'upperKey') { g.toast('“SERVANTS.” The back stairs, behind the kitchen.'); g.checkpoint(); }
+        else if (item === 'masterKey') { g.toast('A small silver key. Which door in this house is for a lady?'); g.checkpoint(); }
         else if (item === 'fuse') { g.toast('A heavy ceramic fuse.'); g.checkpoint(); }
         else if (item === 'photoA' || item === 'photoB') g.toast('Half a photograph. Its other half must be somewhere.');
         void id; break;
@@ -86,11 +89,15 @@ export class Director {
         if (id === 'gate') { if (!g.has('gateKey')) g.say(LINES.gateLocked); }
         else if (id === 'nursery') g.say(LINES.needNurseryKey);
         else if (id === 'cellar') g.toast('The cellar key must be somewhere in this house.');
+        else if (id === 'backstair') g.toast('Locked. A servants’ key — the kitchen, maybe?');
+        else if (id === 'u_ines') g.toast('Locked. A small silver keyhole, made for a lady’s hand.');
         else if (this.ready('lockedline', 8)) g.say(LINES.lockedGeneric);
         break;
       }
       case 'unlock': {
         const id = a[0] as string;
+        if (id === 'backstair') { g.toast('The back stairs creak under a weight that is not yours.'); audio.whisper([10.2, 1.5, -59.3], 0.12); g.checkpoint(); }
+        if (id === 'u_ines') { g.toast('The door was locked from the inside, once.'); }
         if (id === 'cellar') { g.say(LINES.cellarOpen); g.setObjective(5); g.checkpoint(); audio.whisper([0, 1.5, -71], 0.15); }
         break;
       }
@@ -134,6 +141,20 @@ export class Director {
         break;
       }
       case 'descend': g.teleport(CELLAR_X + 20, 4.6, 0, 1000); this.after(0.7, () => audio.thump(0.5, 40)); break;
+      case 'ascendUp': g.teleport(OX, -66.4, Math.PI, 900); this.after(1.0, () => { audio.thump(0.4, 44); }); break;
+      case 'descendUp': g.teleport(10.2, -59.3, Math.PI, 900); break;
+      case 'fuseTaken': {
+        // the upper floor reacts: lights die, a door slams, and something climbs the back stairs
+        this.noteMajor(); g.shake(0.5); audio.thump(0.9, 40);
+        for (const l of ['u_hall1', 'u_hall2', 'u_ines_lamp', 'u_stair_bulb']) this.glitch(l, 3);
+        this.after(1.2, () => { const d = g.doorById('u_ines'); d?.set(false, false, true); });
+        this.after(2.6, () => g.say([{ who: 'Elias', text: 'Below me. The back stairs. Someone is coming up—', dur: 3.6 }]));
+        this.after(3.5, () => {
+          if (!g.caretaker.active) g.caretaker.spawn('kStairIn');
+          g.caretaker.alertTo(OX, -64);
+        });
+        break;
+      }
       case 'ascend': g.teleport(0, -67.4, Math.PI, 900); break;
       case 'power': {
         g.say(LINES.power); g.setObjective(6); g.checkpoint(); g.shake(0.35);
@@ -179,6 +200,21 @@ export class Director {
   private zone(id: string) {
     const g = this.g, f = g.flags, p = g.p, B = this.B();
     switch (id) {
+      case 'upLanding': {
+        this.glitch('u_hall1', 1.8); audio.drip([OX, 2, -50]);
+        this.after(2.2, () => { g.watcher.yawFixed = null; g.watcher.show(OX, -44, 'stand', 14); audio.whisper([OX, 1.5, -46], 0.16); });
+        break;
+      }
+      case 'upLib': {
+        this.glitch('u_lib_lamp', 1.5); audio.fall([OX - 12, 0.5, -45]);
+        break;
+      }
+      case 'upPlay': {
+        if (g.has('masterKey')) break;
+        g.child.show(OX - 5.5, -66, 'point', { life: 9, pointToX: OX - 11.2, pointToZ: -68.5, hum: true });
+        break;
+      }
+      case 'upInes': { audio.whisper([OX + 8, 1.4, -66], 0.14); break; }
       case 'roadMid': {
         g.watcher.show(0, 4, 'stand', 30); this.glitch('street1', 1.6); audio.thump(0.3, 50);
         break;

@@ -33,7 +33,7 @@ She went underground to take someone's place. Her message on the tape is both a 
 ## 3. Chapter structure
 | # | Title | Status |
 |---|-------|--------|
-| 1 | The Arrival | **Playable** — forest road, village, lodge, estate gate, Hale house (ground floor), cellar, tape, ending choice |
+| 1 | The Arrival | **Playable** — forest road, village, lodge, estate gate, Hale house (ground floor + upper floor), cellar, tape, ending choice |
 | 2 | The House That Remembers | Designed (upper floor, Caretaker's history) |
 | 3 | The Forest Has Eyes | Designed (deep forest, Watcher encounters, vehicle section) |
 | 4 | Beneath the Silence | Designed (facility; **The Hollow**) |
@@ -42,8 +42,9 @@ She went underground to take someone's place. Her message on the tape is both a 
 ### Chapter 1 critical path
 `Car glovebox (flashlight) → village poster → Lodge: gate key (+ photo half A) → Gate → Hale house →
 Study desk: brass key → Nursery (toy chest: photo half B) → combine photo → Dining clock (3:47) →
-Living-room painting → wall safe 0347: cellar key → Kitchen cupboard: fuse → Cellar door → Breaker panel →
-Steel door → Tape → Lily's choice.`
+Living-room painting → wall safe 0347: cellar key → Kitchen cupboard: back-stair key → Back stairs (kitchen) →
+Upper floor: playroom dolls' house (silver key) → Ines's room → jewellery box: fuse (the house reacts, the Caretaker climbs the stairs) →
+Cellar door → Breaker panel → Steel door → Tape → Lily's choice.`
 Optional: extra batteries, bandages, journal documents, hiding spots.
 
 ## 4. Threat types

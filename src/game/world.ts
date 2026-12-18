@@ -6,6 +6,7 @@ import type { TexSet } from './textures';
 import type { GameAPI } from './types';
 import { buildHouse } from './house';
 import { buildCellar } from './cellar';
+import { buildUpper, UPPER_X as UX } from './upper';
 import { audio } from './audio';
 import { mergeStatic } from './merge';
 
@@ -14,6 +15,7 @@ export interface WorldOpts { trees: number; quality: 'low' | 'medium' | 'high' }
 export const BOUNDS = { minX: -76, maxX: 76, minZ: -84, maxZ: 72 };
 export const HOUSE_BOX = { minX: -14, maxX: 14, minZ: -70.2, maxZ: -39.8 };
 export const CELLAR_X = 80;
+export { UPPER_X } from './upper';
 
 let rngSeed = 90210;
 const rnd = () => { rngSeed = (rngSeed * 16807) % 2147483647; return (rngSeed - 1) / 2147483646; };
@@ -105,6 +107,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   // ---------------- house & cellar ----------------
   buildHouse(B, M, G, T);
   buildCellar(B, M, G, T);
+  buildUpper(B, M, G, T);
 
   B.named.mergeStats = mergeStatic(B.group);
 
@@ -135,6 +138,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   B.zone('tapeRoom', CELLAR_X + 14, CELLAR_X + 26, -47, -33);
 
   const surfaceAt = (x: number, z: number): 'dirt' | 'wood' | 'tile' | 'road' => {
+    if (x > UX) return 'wood';
     if (x > CELLAR_X) return 'tile';
     if (x > -14 && x < 14 && z > -70 && z < -40) return (x > 3 && z < -50 && z > -60) ? 'tile' : 'wood';
     if (x > -15 && x < -9 && z > 25.5 && z < 30.5) return 'wood';

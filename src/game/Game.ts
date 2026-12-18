@@ -175,7 +175,7 @@ export class Game implements GameAPI {
     const B = this.world.B;
     this.nav = new Nav(B.waypoints, B.links, B.col);
     this.caretaker = new Caretaker(this.nav, B.col, B.doors, B.hideSpots, this.world.M, this.scene);
-    this.caretaker.enabledNode = n => n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
+    this.caretaker.enabledNode = n => n.area === 'upper' || n.id === 'kStairIn' ? !!this.flags['unlocked:backstair'] : n.area === 'house' ? true : (!!this.flags['power'] && (!n.id.startsWith('c_r2') || !!this.flags['steelOpen']));
     this.caretaker.onCaught = () => {
       // Mercy: the first two grabs wound and shake him off; he withdraws for a long breather. The third is fatal.
       this.catches++;
@@ -411,8 +411,9 @@ export class Game implements GameAPI {
   doorById(id: string): Door | undefined { return this.world.B.doors.find(d => d.id === id); }
   shake(a: number) { this.shakeAmt = Math.max(this.shakeAmt, a); }
   forward() { return { x: -Math.sin(this.p.yaw), z: -Math.cos(this.p.yaw) }; }
-  inHouse() { return this.p.x > -14 && this.p.x < 14 && this.p.z > -70 && this.p.z < -40; }
-  inCellar() { return this.p.x > CELLAR_X; }
+  inHouse() { return (this.p.x > -14 && this.p.x < 14 || this.p.x > 186 && this.p.x < 214) && this.p.z > -70 && this.p.z < -40; }
+  inCellar() { return this.p.x > CELLAR_X && this.p.x < 150; }
+  inUpper() { return this.p.x > 150; }
   /** Is the world position within the player's view cone? (cos threshold) */
   inView(x: number, z: number, cos = 0.7): boolean {
     const dx = x - this.p.x, dz = z - this.p.z, d = Math.hypot(dx, dz) || 1; const f = this.forward();
@@ -706,7 +707,7 @@ export class Game implements GameAPI {
     const target = this.world.indoorAt(this.p.x, this.p.z);
     this.indoor += (target - this.indoor) * Math.min(1, dt * 3);
     const i = this.indoor;
-    this.hemi.intensity = 1.55 * (1 - i) + (this.p.x > CELLAR_X ? 1.7 : 1.05) * i;
+    this.hemi.intensity = 1.55 * (1 - i) + (this.inCellar() ? 1.7 : 1.05) * i;
     this.moon.intensity = 1.1 * (1 - i);
     this.moon.position.set(this.p.x - 30, 50, this.p.z - 20); this.moon.target.position.set(this.p.x, 0, this.p.z);
     const fog = this.scene.fog as THREE.FogExp2;
@@ -716,7 +717,7 @@ export class Game implements GameAPI {
     fog.color.copy(c); (this.scene.background as THREE.Color).copy(c);
     audio.setIndoor(i);
     // hemisphere tint shifts toward cold green in the cellar
-    this.hemi.color.setHex(this.p.x > CELLAR_X ? 0x7fa6a0 : 0x6f8fb8);
+    this.hemi.color.setHex(this.inCellar() ? 0x7fa6a0 : 0x6f8fb8);
   }
 
   private updateLamps(dt: number) {

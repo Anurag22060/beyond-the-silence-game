@@ -232,13 +232,30 @@ export function buildHouse(B: Builder, M: M, G: GameAPI, T: TexSet) {
   B.lamp('kitchen_lamp', 8, 2.75, -55, { color: 0xffe0b0, intensity: 5, distance: 10, on: true, kind: 'hang', flicker: 0.5 });
   const cup = new THREE.Group(); cup.position.set(5.0, 0, -59.5); cup.add(bx(1.2, 2.0, 0.5, M.woodDark, 0, 1.0, 0, 1.5)); B.add(cup); B.col.addCenter(5.0, -59.5, 1.2, 0.5);
   const cdoor = bx(0.5, 0.9, 0.04, M.wood, 4.8, 1.3, -59.2, 1, false); B.add(cdoor);
-  B.container('kitchen_cupboard', new THREE.Vector3(5, 1.3, -58.9), cdoor, 'x', -0.55, { item: 'fuse', label: 'Search cupboard' });
+  B.container('kitchen_cupboard', new THREE.Vector3(5, 1.3, -58.9), cdoor, 'x', -0.55, { item: 'upperKey', label: 'Search cupboard' });
   const kd = bx(0.6, 0.15, 0.04, M.wood, 13.3, 0.7, -53.6, 1, false); kd.rotation.y = Math.PI / 2; B.add(kd);
   B.container('kitchen_drawer', new THREE.Vector3(13.0, 0.8, -53.6), kd, 'x', -0.25, { item: 'bandage', label: 'Open drawer' });
   const slate = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.45), new THREE.MeshStandardMaterial({ color: 0x1a1d1e, roughness: 1 }));
   slate.position.set(8.4, 1.6, -59.88); B.add(slate);
   B.readable('kitchen_slate', 'kitchen', new THREE.Vector3(8.4, 1.5, -59.2), 'Read slate');
   B.wardrobe('kitchen_pantry', 12.2, -50.42, Math.PI, 'Hide in pantry', M.wood);
+
+  // back-stair alcove (locked): kitchen north wall, leads to the upper floor
+  B.wall('x', -58.6, 9.5, 13.0, 0.2, H, M.wallpaper, M.wallpaper, [{ c: 10.2, w: 1.2, y0: 0, y1: 2.3, kind: 'door' }]);
+  B.wall('z', 9.5, -59.9, -58.5, 0.2, H, M.wallpaper, M.wallpaper);
+  B.wall('z', 13.0, -59.9, -58.5, 0.2, H, M.wallpaper, M.wallpaper);
+  const bsDoor = new Door(B, 'backstair', 9.6, -58.6, 'x', 1, 1.2, 1, 'upperKey', M.woodDark);
+  B.named.backDoor = bsDoor;
+  for (let i = 0; i < 8; i++) { const hh = 0.3 * (i + 1); B.add(bx(0.25, hh, 1.2, M.woodDark, 11.025 + i * 0.25, hh / 2, -59.3, 1.5)); }
+  B.add(bx(0.06, 3.2, 1.2, M.black, 12.9, 1.6, -59.3, 1, false));
+  B.col.add(10.9, -59.9, 12.9, -58.7);
+  B.lamp('backstair_bulb', 10.2, 2.6, -59.3, { color: 0xffa060, intensity: 2.6, distance: 5, on: true, kind: 'bulb', flicker: 0.5 });
+  B.interactables.push({
+    id: 'back_stairs', pos: new THREE.Vector3(10.2, 1.1, -59.3), range: 1.7,
+    label: () => (bsDoor.open ? 'Climb the back stairs' : null),
+    use: () => G.event('ascendUp'),
+  });
+  B.wp('kStairIn', 10.2, -59.3, 'house');
 
   // =============== BEDROOM ===============
   B.bed('master_bed', 10.0, -67.0, 0, true, 1.7, 2.1, M.fabric);
