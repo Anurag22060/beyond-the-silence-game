@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { game } from '../game/Game';
 import { ui, useUI } from '../game/store';
-import { DOCS, ITEMS } from '../game/data';
+import { DOCS, ITEMS, ENDINGS } from '../game/data';
 import { SettingsPanel } from './Settings';
 import { audio } from '../game/audio';
 import { tryFullscreen, isStandalone } from './fs';
@@ -157,16 +157,31 @@ function Choice() {
   );
 }
 
+function FinalEnd() {
+  const e = useUI(s => s.ending5);
+  const info = ENDINGS[e] ?? ENDINGS.answer;
+  return (
+    <div className="chapter-end">
+      <p className="muted">END OF CHAPTER FIVE</p>
+      <h1>{info.title}</h1>
+      <p className="cliff">{info.text}</p>
+      <p className="muted">There are three endings. Replay the chapter from Chapter Select to see the others.</p>
+      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+    </div>
+  );
+}
+
 function ChapterEnd() {
   const hand = useUI(s => s.endingFlag) === 'take';
   const chapterNo = useUI(s => s.chapterNo);
+  if (chapterNo === 5) return <FinalEnd />;
   if (chapterNo === 4) return (
     <div className="chapter-end">
       <p className="muted">END OF CHAPTER FOUR</p>
       <h1>THE HOUSE THAT REMEMBERS</h1>
       <p className="cliff">The hatch swings open without a sound. Below it, a stair that was never in the plans, and a voice that says your name the way you would say it. It sounds so patient. It has been waiting thirty years for you to come home.</p>
-      <p className="muted">Chapter Five — “The Truth” — is in development.</p>
-      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+      <button className="btn big" onClick={() => game.newGame(5)}>Continue to Chapter Five</button>
+      <button className="btn ghost" onClick={() => game.exitToMenu()}>Return to menu</button>
     </div>
   );
   if (chapterNo === 3) return (

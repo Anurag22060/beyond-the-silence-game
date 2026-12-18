@@ -59,6 +59,7 @@ export interface UIState {
   choiceId: string | null;
   deathText: string;
   endingFlag: string;
+  ending5: string;
   captionBars: boolean;
   hurt: number;
   flash: number;
@@ -94,7 +95,7 @@ let state: UIState = {
   health: 100, stamina: 100, battery: 100, flashlightOn: false, hasFlashlight: false,
   hidden: false, danger: 0, awareness: 0, inventory: [], journal: [], docId: null, invSelected: null,
   fps: 60, loadingText: '', checkpointFlash: 0, chapterNo: 1, lockHint: false, fade: 0, fadeSlow: false, noiseLevel: 0,
-  chapterTitle: null, choiceId: null, deathText: '', endingFlag: '', captionBars: false, hurt: 0, flash: 0, qualityEff: 'medium',
+  chapterTitle: null, choiceId: null, deathText: '', endingFlag: '', ending5: '', captionBars: false, hurt: 0, flash: 0, qualityEff: 'medium',
 };
 
 const listeners = new Set<() => void>();

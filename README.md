@@ -15,6 +15,7 @@ See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) for the story, enemies and archit
 | ![The river and bridge to the east bank](docs/screenshots/bridge.png) | ![Inside St. Alder's church](docs/screenshots/church.png) |
 | ![The Hale house hall](docs/screenshots/hall.png) | ![The Hollow in the Chapter 2 sorting hall](docs/screenshots/hollow.png) |
 | ![The hunter's camp in the Chapter 3 forest](docs/screenshots/forest.png) | ![A memory echo in the Chapter 4 nursery](docs/screenshots/echo.png) |
+| ![The Listener's pit in the Chapter 5 chamber](docs/screenshots/chamber.png) | |
 
 *Screenshots are from headless-browser test runs (software rendering). The phone shot is an emulated 844×390 viewport, not a real device.*
 
@@ -58,6 +59,7 @@ Hide only after you have broken line of sight — if he sees you go in, he will 
 Verified in headless Microsoft Edge (software rendering) with scripted tests:
 - ✔ Upper floor (kitchen back stairs, 6 rooms, 28 patrol nodes): nodes valid, the Caretaker climbs/descends and patrols both floors, stair teleports verified.
 - ✔ Larger village: river (only crossable by the bridge), east bank with church, graveyard and Mara's camp, west path to the general store and Wren's cottage, bus shelter. Collisions, doors and all 16 new interactables verified; about 84-420 draw calls depending on the view.
+- ✔ Chapter Five (chamber nav 28 nodes reachable, key/core/Mara flow, gating of the endings, all three endings reach the end card) via scripted run; zero console errors. Balance of the Hollow in the chamber is untested by a human.
 - ✔ Chapter Four (door/power setup, four echoes reachable, caretaker spawn, objectives, hatch gating and chapter end) via scripted run; zero console errors. The echoes are text/audio, not animated scenes.
 - ✔ Chapter Three (forest, three parts found in any order, Watcher scheduling and stalk/freeze behaviour, jeep ending, chapter end) via scripted run; zero console errors. How scary or fair it feels has not been tested by a human.
 - ✔ Chapter Two (facility, 29 patrol nodes all reachable, the Hollow's hearing radii, three relays, tone broadcasts, lift, chapter end) via scripted run; zero console errors. Balance and feel of the Hollow are untested by a human.
@@ -73,7 +75,7 @@ Verified in headless Microsoft Edge (software rendering) with scripted tests:
 
 ## Known limitations
 - Characters and props are stylised procedural models, not high-fidelity GLB art; visuals are atmospheric but not photoreal.
-- Chapters One to Four exist. Chapter 5 is marked "In development". The Chapter 3 jeep escape is a short scripted sequence, not a drivable vehicle.
+- All five chapters exist, but later chapters are shorter and less polished than Chapter One. The Chapter 1 ending choice does not yet change Chapter 5. The Chapter 3 jeep escape is a short scripted sequence, not a drivable vehicle.
 - Voices are subtitles + synthesised garbled radio/phone audio; there is no recorded voice acting.
 - The Lost Child guides but does not yet *mislead*. The Caretaker only hunts inside the Hale house; the village is explored without him (the Watcher and Lily haunt it).
 - The distant mountain ring is a backdrop that I could not confirm is visible through the fog in my test renders.

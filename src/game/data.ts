@@ -11,6 +11,8 @@ export const ITEMS: Record<string, ItemDef> = {
   fuelCan: { id: 'fuelCan', name: 'Fuel Can', desc: 'A dented red jerrycan, mostly full. It sloshes when you move.', glyph: '⛽', kind: 'key' },
   jeepBattery: { id: 'jeepBattery', name: 'Jeep Battery', desc: 'A heavy twelve-volt battery. Someone wrapped the terminals in cloth to keep them dry.', glyph: '▰', kind: 'key' },
   jeepKey: { id: 'jeepKey', name: 'Jeep Key', desc: 'An army-green key tag stamped “J-4”. It was hanging on a nail as if someone expected you.', glyph: '🗝', kind: 'key' },
+  cellKey: { id: 'cellKey', name: 'Cell Key', desc: 'A flat steel key tagged “C-7 — SUBJECT V.”. Someone kept it where they could see it, and never used it.', glyph: '🗝', kind: 'key' },
+  sealCore: { id: 'sealCore', name: 'Seal Core', desc: 'A humming blue cylinder in a steel cradle. The procedure calls it the Quiet.', glyph: '◉', kind: 'key' },
   maraRing: { id: 'maraRing', name: 'Silver Ring', desc: 'Mara’s. Engraved inside: “E → M”. It is cold, as if it had only just been taken off.', glyph: '◯', kind: 'story' },
   upperKey: { id: 'upperKey', name: 'Back-Stair Key', desc: 'A plain iron key on a loop of string, tagged “SERVANTS”. The back stairs behind the kitchen.', glyph: '🗝', kind: 'key' },
   masterKey: { id: 'masterKey', name: 'Silver Key', desc: 'Small and tarnished, with a tiny engraved I on the bow. For a lady’s room.', glyph: '🗝', kind: 'key' },
@@ -142,6 +144,26 @@ export const DOCS: Record<string, DocDef> = {
   j_plate: {
     id: 'j_plate', title: 'Stencil on the Jeep Door',
     body: `J-4 — ESTATE MOTOR POOL\n\nTO MERROW'S END: 11 KM.\nTO THE HALE HOUSE: 11 KM.\n\nScratched underneath, in a hand you know:\n\n“It is the same road both ways.”`,
+  },
+  c5_hale: {
+    id: 'c5_hale', title: 'Dr. Hale — Confession',
+    body: `I built the Chamber to listen for something under the hill. It listened back.\n\nIt learns by repeating. It learned my daughter's laugh first, then my wife's voice, then the boy's. It cannot be killed, because it is only an echo of what it hears. It can only be starved of sound, or sealed with the Quiet while someone stays to hold the door.\n\nI chose the boy. I told myself it was for the many. It was for the Board.\n\nIf the boy returns: do not answer it. Whatever it says, whatever voice it uses, do not answer.\n\n— E. Hale`,
+  },
+  c5_board: {
+    id: 'c5_board', title: 'Letter from the Board',
+    body: `To Dr. Hale,\n\nThe Chairman is satisfied that the boy quiets the Chamber for eleven minutes at a time. Subject V. is to be retained as an instrument. The family will be relocated. Do not allow the sister further visits.\n\nThe girl Mara is to be held as insurance.\n\nThis letter will be burned.`,
+  },
+  c5_mara: {
+    id: 'c5_mara', title: 'Scratches on the Cell Wall',
+    body: `Day 1 — Eli will come.\nDay 40 — Eli will come.\nDay 400 — I stopped counting. He will come.\n\nIf it speaks in his voice, it is not him. If it speaks in my voice, it is not me. I will only ever say one word to you: your name.`,
+  },
+  c5_seal: {
+    id: 'c5_seal', title: 'Procedure — The Quiet',
+    body: `SEALING THE CHAMBER\n\n1. Fit the core in the console socket (south edge of the pit).\n2. The seal needs a human presence to hold it for as long as it must. Someone must stay and be silent.\n3. OR: the seal can be run from the hatch above. It will hold for a time. It will not hold for ever.\n\nNOTE: do not speak to the pit during sealing.`,
+  },
+  c5_plate: {
+    id: 'c5_plate', title: 'Brass Plaque',
+    body: `THE CHAMBER — LEVEL 3\n\n“THOSE WHO LISTEN SHALL BE ANSWERED.”\n\nBeneath it, scratched by a child's hand:\n\n“don't”`,
   },
   f_lift: {
     id: 'f_lift', title: 'Lift B — Plaque',
@@ -319,10 +341,47 @@ export const LINES4 = {
   ] as Line[],
 };
 
+export const OBJECTIVES5 = [
+  'The hatch has led you to the Chamber. Find Mara. Stay quiet.',
+  'Find what the Chamber needs: the cell key (to free Mara) and the seal core (to seal the Listener).',
+  'Go to the pit at the end of the Chamber and decide.',
+];
+
+export const LINES5 = {
+  start: [
+    { who: 'Elias', text: 'The stair that was not in the plans. It goes down a long way.', dur: 3.6 },
+    { who: 'Elias', text: 'No sound. Not even my own footsteps. This floor keeps everything.', dur: 3.8 },
+  ] as Line[],
+  hub: [{ who: 'Elias', text: 'Hale’s laboratory. Cells to the west, a control room to the east.', dur: 3.6 }] as Line[],
+  cells: [{ who: 'Elias', text: 'Scratches in the wall. Counting days. Mara’s handwriting.', dur: 3.6 }] as Line[],
+  con: [{ who: 'Elias', text: 'A blue cylinder in a cradle. The notes call it the Quiet.', dur: 3.4 }] as Line[],
+  maraLocked: [{ who: 'Elias', text: 'Mara! It is locked. I will find the key.', dur: 3 }] as Line[],
+  free: [
+    { who: 'Mara', text: 'Eli.', dur: 1.6 },
+    { who: 'Elias', text: 'I came.', dur: 1.6 },
+    { who: 'Mara', text: 'I know. Now be quiet. It is listening. Meet me at the hatch when it is done.', dur: 4.2 },
+  ] as Line[],
+  part: [{ who: 'Elias', text: 'The Quiet. It is warm, like something sleeping.', dur: 3 }] as Line[],
+  pit: [
+    { who: 'Listener', text: '(in Elias’s voice) Hello, Eli. I have been practising.', dur: 3.8 },
+    { who: 'Mara', text: '(faint, from somewhere) Do not answer it.', dur: 3 },
+  ] as Line[],
+  socket: [{ who: 'Elias', text: 'The socket takes the core. The whole room exhales.', dur: 3.2 }] as Line[],
+  voice: [
+    { who: 'Listener', text: '(in Elias’s voice) Eli. Come closer.', dur: 2.8 },
+  ] as Line[],
+};
+
+export const ENDINGS: Record<string, { title: string; text: string }> = {
+  answer: { title: 'ENDING — THE ANSWER', text: 'You say your own name. The Chamber says it back, perfectly, kindly, forever. Above, in a lit house at the end of a road, a window learns to smile. Mara waits at the hatch. A voice she knows says “I came”.' },
+  seal: { title: 'ENDING — THE QUIET', text: 'The core sings. You hold the door, and do not speak. Somewhere above, Mara climbs into the light with a ring in her hand and your name on her lips. She says it quietly, in case it is listening.' },
+  together: { title: 'ENDING — THE SILENCE', text: 'You carry Mara up the stair she once carried you down. The hatch shuts. The Quiet holds, for now. The forest is only a forest. For the first time in thirty years, nothing is listening. Some secrets should never be uncovered. Some, once uncovered, can be put back to sleep.' },
+};
+
 export const CHAPTERS = [
   { id: 1, title: 'THE ARRIVAL', blurb: 'A call from a number that stopped existing in 1994.', ready: true },
   { id: 2, title: 'THE LISTENING ROOMS', blurb: 'Below the steel door. Something blind that hears everything.', ready: true },
   { id: 3, title: 'THE FOREST HAS EYES', blurb: 'Deeper into the trees. Something moves with you.', ready: true },
   { id: 4, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s last night, replayed.', ready: true },
-  { id: 5, title: 'THE TRUTH', blurb: 'Choose who stays quiet.', ready: false },
+  { id: 5, title: 'THE TRUTH', blurb: 'Choose who stays quiet.', ready: true },
 ];

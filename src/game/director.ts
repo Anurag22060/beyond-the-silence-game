@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from './Game';
 import { audio } from './audio';
-import { LINES, LINES2, LINES3, LINES4, ECHO_LINES } from './data';
+import { LINES, LINES2, LINES3, LINES4, LINES5, ECHO_LINES } from './data';
 import { SPEAKERS } from './facility';
 import { FOREST_BOX, JEEP } from './forest';
 import { ECHO_POS } from './echoes';
@@ -51,9 +51,47 @@ export class Director {
   // =====================================================================
   //  scripted events
   // =====================================================================
+  private ending5(kind: string) {
+    const g = this.g, f = g.flags;
+    if (f['ended']) return;
+    if (kind !== 'answer' && !f['sealReady']) return;
+    if (kind === 'together' && !f['maraFree']) return;
+    f['ended'] = true; f['chapter5Complete'] = true; f['ending5'] = kind; ui.set({ ending5: kind });
+    audio.setChase(false); if (g.caretaker.active) g.caretaker.despawn();
+    const L: Record<string, { who: string; text: string; dur?: number }[]> = {
+      answer: [{ who: 'Elias', text: 'Eli. My name is Eli.', dur: 2.8 }, { who: 'Listener', text: '(in Elias’s voice) Eli. My name is Eli.', dur: 3.2 }],
+      seal: [{ who: 'Elias', text: '(silent. He puts both hands on the console and holds.)', dur: 3.6 }, { who: 'Mara', text: '(from far above) Eli?', dur: 2.6 }],
+      together: [{ who: 'Mara', text: 'Now. Go. I have the hatch.', dur: 3 }, { who: 'Elias', text: 'It is so quiet.', dur: 2.8 }],
+    };
+    g.say(L[kind]);
+    if (kind === 'answer') { audio.garbledVoice(4, [g.p.x, 1.5, g.p.z - 6]); audio.stinger(1); g.shake(0.8); this.glitch('c5_listener', 3); } else { audio.powerOn(); audio.thump(0.7, 40); g.shake(0.5); }
+    this.after(7, () => {
+      g.checkpoint(); ui.set({ overlay: 'none', fade: 1, fadeSlow: true }); audio.stinger(0.9);
+      window.setTimeout(() => { audio.setSilence(true); ui.set({ overlay: 'chapterEnd' }); document.exitPointerLock?.(); }, 3200);
+    });
+  }
+
   handle(name: string, ...a: any[]) {
     const g = this.g, B = this.B(), f = g.flags;
+    if (name.startsWith('ending:')) { this.ending5(name.slice(7)); return; }
     switch (name) {
+      case 'start5': {
+        g.say(LINES5.start); g.checkpoint(); this.after(1.3, () => audio.thump(0.4, 36));
+        this.after(10, () => g.toast('The Hollow hears everything. Crouch (C) and stay still when it is near.'));
+        break;
+      }
+      case 'socket': {
+        if (f['sealReady']) break;
+        if (!g.has('sealCore')) { g.toast('An empty socket. A cradle for something blue.'); break; }
+        g.take('sealCore'); f['sealReady'] = true; g.say(LINES5.socket); audio.powerOn(); g.shake(0.4); g.checkpoint();
+        break;
+      }
+      case 'freeMara': {
+        if (f['maraFree']) break; f['maraFree'] = true; g.say(LINES5.free); audio.metalDoor([g.p.x, 1.2, g.p.z]); g.noise(g.p.x, g.p.z, 18); g.checkpoint();
+        if (g.has('sealCore') || f['sealReady']) g.setObjective(2);
+        break;
+      }
+      case 'maraLocked': g.say(LINES5.maraLocked); break;
       case 'start4': {
         g.say(LINES4.start); g.checkpoint(); this.after(1.5, () => audio.thump(0.4, 40));
         this.after(9, () => g.toast('Glowing points are memories. Stand close and listen. The house reacts.'));
@@ -153,6 +191,7 @@ export class Director {
       case 'resume': {
         if (f['houseEntered'] && !f['tapePlayed']) this.after(25, () => this.spawnCaretaker(true));
         if (f['lamp:upper_front']) this.setLamp('upper_front', true);
+        if (f['chapter'] === 5 && f['caretakerSpawned'] && !f['ended']) this.after(12, () => this.spawnCaretaker(true));
         if (f['chapter'] === 2 && f['caretakerSpawned'] && !f['lift']) this.after(12, () => this.spawnCaretaker(true));
         break;
       }
@@ -172,6 +211,10 @@ export class Director {
         else if (item === 'fuelCan' || item === 'jeepBattery' || item === 'jeepKey') {
           const n = ['fuelCan', 'jeepBattery', 'jeepKey'].filter(i => g.has(i)).length; g.say(LINES3.part(n));
           if (n >= 3) g.setObjective(2); g.checkpoint();
+        }
+        else if (item === 'cellKey' || item === 'sealCore') {
+          if (item === 'sealCore') g.say(LINES5.part); else g.toast('C-7. Mara’s cell.');
+          if (g.has('cellKey') && g.has('sealCore')) g.setObjective(2); g.checkpoint();
         }
         else if (item === 'photoA' || item === 'photoB') g.toast('Half a photograph. Its other half must be somewhere.');
         void id; break;
@@ -298,9 +341,10 @@ export class Director {
   spawnCaretaker(far = false, node?: string) {
     const g = this.g; if (g.caretaker.active || g.flags['chapter'] === 3) return;
     let id = node ?? 'kitchen';
-    if (g.flags['chapter'] === 2) {
-      const cands = g.nav.nodes.filter(n => n.area === 'facility' && Math.hypot(n.x - g.p.x, n.z - g.p.z) > 22);
-      id = cands.length ? cands[Math.floor(Math.random() * cands.length)].id : 'f_gal4';
+    if (g.flags['chapter'] === 2 || g.flags['chapter'] === 5) {
+      const hi = g.flags['chapter'] === 5;
+      const cands = g.nav.nodes.filter(n => n.area === 'facility' && (hi ? n.x >= 640 : n.x < 440) && Math.hypot(n.x - g.p.x, n.z - g.p.z) > 22);
+      id = cands.length ? cands[Math.floor(Math.random() * cands.length)].id : g.flags['chapter'] === 5 ? 'c5_p8' : 'f_gal4';
     } else if (far) {
       const p = g.p; const cands = g.nav.nodes.filter(n => n.area === 'house' && !n.id.startsWith('d') && Math.hypot(n.x - p.x, n.z - p.z) > 16);
       if (cands.length) id = cands[Math.floor(Math.random() * cands.length)].id;
@@ -340,6 +384,10 @@ export class Director {
       return;
     }
     switch (id) {
+      case 'cHub': if (!f['hubSeen']) { f['hubSeen'] = true; g.say(LINES5.hub); g.setObjective(1); g.checkpoint(); this.after(14, () => this.spawnCaretaker(true)); } break;
+      case 'cCells': g.say(LINES5.cells); break;
+      case 'cCon': g.say(LINES5.con); break;
+      case 'cPit': if (!f['pitSeen']) { f['pitSeen'] = true; g.say(LINES5.pit); audio.garbledVoice(3.5, [700, 1.5, -94]); g.shake(0.4); g.setObjective(2); g.checkpoint(); } break;
       case 'forGo': f['forGo'] = true; g.say(LINES3.go); g.setObjective(1); g.checkpoint(); break;
       case 'forHut': g.say(LINES3.hut); break;
       case 'forCamp': g.say(LINES3.camp); break;
@@ -559,6 +607,7 @@ export class Director {
           const n = 5; for (let i = 0; i < n; i++) this.after(i * 0.58, () => { const [x, z] = this.behind(7 - i * 0.9, (i % 2 ? 0.3 : -0.3)); audio.footstep(out ? 'dirt' : inC ? 'tile' : 'wood', 0.6, [x, 0.1, z], false); });
         },
       },
+      { id: 'listenerVoice', w: 3, cd: 50, ok: () => f['chapter'] === 5 && inF && t > 20 && !f['ended'], run: () => { g.say(LINES5.voice); audio.garbledVoice(2.5, [p.x + 3, 1.5, p.z - 8]); } },
       { id: 'whisper', w: 3, cd: 40, ok: () => t > 20, run: () => { const [x, z] = this.behind(3.5, 1.2); audio.whisper([x, 1.5, z], 0.2); } },
       { id: 'lampGlitch', w: 3, cd: 30, ok: () => !!this.nearestLamp(14) && (inH || inC || p.z < 40), run: () => { const l = this.nearestLamp(14); if (l) this.glitch(l.id, 1.4); } },
       {
