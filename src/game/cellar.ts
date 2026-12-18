@@ -110,7 +110,7 @@ export function buildCellar(B: Builder, M: M, G: GameAPI, _T: TexSet) {
   B.add(mesh(new THREE.PlaneGeometry(0.22, 0.14), new THREE.MeshStandardMaterial({ color: 0xcdc19a, roughness: 1 }), CX + 0.5, 0.815, -44.2, false)).rotation.x = -Math.PI / 2;
   B.interactables.push({
     id: 'tape', pos: new THREE.Vector3(CX, 1.0, -43.6), range: 2.4,
-    label: () => (G.flags['tapePlayed'] ? null : 'Play the cassette'),
+    label: () => (G.flags['tapePlayed'] || G.flags['chapter'] === 4 ? null : 'Play the cassette'),
     use: () => { G.flags['tapePlayed'] = true; G.event('tape'); },
   });
   // investigation board (Mara's work): photos + red thread

@@ -6,7 +6,7 @@ import { makeTextures, TexSet } from './textures';
 import { buildWorld, World, CELLAR_X } from './world';
 import { Caretaker, LostChild, Nav, Watcher, PlayerView } from './enemies';
 import { Director } from './director';
-import { DOCS, ITEMS, LINES, Line, OBJECTIVES, OBJECTIVES2, OBJECTIVES3, RECIPES } from './data';
+import { DOCS, ITEMS, LINES, Line, OBJECTIVES, OBJECTIVES2, OBJECTIVES3, OBJECTIVES4, RECIPES } from './data';
 import { FACILITY_START } from './facility';
 import { FOREST_START, DRIVER } from './forest';
 import type { GameAPI, HideSpot, Lamp } from './types';
@@ -206,16 +206,17 @@ export class Game implements GameAPI {
 
   // ------------------------------------------------------------------ session control
   newGame(chapter = 1) {
-    this.flags = chapter >= 2 ? { chapter } : {}; this.inv = []; this.objIdx = 0; this.statsDeaths = 0;
+    this.flags = chapter === 4 ? { chapter, power: true, 'unlocked:nursery': true, 'unlocked:cellar': true, 'unlocked:backstair': true, 'unlocked:u_ines': true, 'unlocked:gate': true, 'picked:car_flash': true } : chapter >= 2 ? { chapter } : {}; this.inv = []; this.objIdx = 0; this.statsDeaths = 0;
     ui.set({ journal: [], inventory: [], hasFlashlight: false, flashlightOn: false, battery: 100, health: 100, stamina: 100, hidden: false, overlay: 'none', danger: 0, awareness: 0, prompt: '', subtitle: null });
     Object.assign(this.p, { x: 1.2, z: 58.5, yaw: 0.1, pitch: 0, health: 100, stamina: 100, hidden: null, flashOn: false, battery: 100, hasFlashlight: false, crouch: 0, vy: 0, y: 0 });
     if (chapter === 2) Object.assign(this.p, { x: FACILITY_START.x, z: FACILITY_START.z, yaw: FACILITY_START.yaw, hasFlashlight: true });
+    if (chapter === 4) Object.assign(this.p, { x: 0, z: -34.5, yaw: 0, hasFlashlight: true });
     if (chapter === 3) Object.assign(this.p, { x: FOREST_START.x, z: FOREST_START.z, yaw: FOREST_START.yaw, hasFlashlight: true });
     this.buildLevel(false);
     if (chapter >= 2) { this.give('battery', 2); this.give('bandage', 1); ui.set({ hasFlashlight: true }); }
     this.lastCheckpointPos = { x: this.p.x, z: this.p.z, yaw: this.p.yaw };
     this.beginPlay();
-    this.director.handle(chapter === 3 ? 'start3' : chapter === 2 ? 'start2' : 'start');
+    this.director.handle(chapter === 4 ? 'start4' : chapter === 3 ? 'start3' : chapter === 2 ? 'start2' : 'start');
     this.setObjective(0, true);
     localStorage.removeItem(SAVE_KEY); ui.set({ hasSave: false });
   }
@@ -344,8 +345,10 @@ export class Game implements GameAPI {
   }
   setObjective(i: number, silent = false) {
     if (i < this.objIdx && !silent) return;
+    const list = this.flags['chapter'] === 4 ? OBJECTIVES4 : this.flags['chapter'] === 3 ? OBJECTIVES3 : this.flags['chapter'] === 2 ? OBJECTIVES2 : OBJECTIVES;
+    if (i >= list.length) return;
     this.objIdx = Math.max(this.objIdx, i);
-    ui.set({ objective: (this.flags['chapter'] === 3 ? OBJECTIVES3 : this.flags['chapter'] === 2 ? OBJECTIVES2 : OBJECTIVES)[this.objIdx] });
+    ui.set({ objective: list[this.objIdx] });
     if (!silent) { this.toast('Objective updated'); audio.ding(); }
   }
 

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { Game } from './Game';
 import { audio } from './audio';
-import { LINES, LINES2, LINES3 } from './data';
+import { LINES, LINES2, LINES3, LINES4, ECHO_LINES } from './data';
 import { SPEAKERS } from './facility';
 import { FOREST_BOX, JEEP } from './forest';
+import { ECHO_POS } from './echoes';
 import { ui } from './store';
 import { CELLAR_X } from './world';
 import { OX } from './upper';
@@ -53,6 +54,27 @@ export class Director {
   handle(name: string, ...a: any[]) {
     const g = this.g, B = this.B(), f = g.flags;
     switch (name) {
+      case 'start4': {
+        g.say(LINES4.start); g.checkpoint(); this.after(1.5, () => audio.thump(0.4, 40));
+        this.after(9, () => g.toast('Glowing points are memories. Stand close and listen. The house reacts.'));
+        break;
+      }
+      case 'echo': {
+        const n = a[0] as number; if (f['echo' + n]) break; f['echo' + n] = true;
+        const lines = ECHO_LINES[n]; const total = lines.reduce((s, l) => s + (l.dur ?? 3) + 0.25, 0);
+        g.say(lines); audio.garbledVoice(Math.min(6, total), [g.p.x, 1.5, g.p.z]); audio.electrical([g.p.x, 2, g.p.z]); g.shake(0.25); this.glitch('echo' + n, 2);
+        if (n === 1) g.child.show(ECHO_POS[1].x + 1.6, ECHO_POS[1].z, 'stand', { life: 7, hum: true });
+        this.noteMajor();
+        const count = [1, 2, 3, 4].filter(i => f['echo' + i]).length;
+        this.after(total, () => {
+          if (count >= 4) { f['echoesDone'] = true; g.setObjective(2); g.say(LINES4.all); audio.thump(0.6, 44); }
+          else g.toast('Memory ' + count + ' of 4');
+          g.checkpoint();
+        });
+        if (g.caretaker.active) { if (g.caretaker.state !== 'chase') g.caretaker.hearNoise(g.p.x, g.p.z, 34); }
+        else this.after(6, () => this.spawnCaretaker(true));
+        break;
+      }
       case 'start3': {
         g.say(LINES3.start); g.checkpoint();
         this.after(1.2, () => audio.thump(0.4, 38));
@@ -241,11 +263,24 @@ export class Director {
         break;
       }
       case 'steelOpen': {
-        g.setObjective(7); g.checkpoint();
+        if (f['chapter'] !== 4) g.setObjective(7); g.checkpoint();
         if (g.caretaker.active && g.caretaker.state !== 'chase') g.caretaker.alertTo(g.p.x, g.p.z);
         break;
       }
-      case 'hatch': { g.say([{ who: 'Elias', text: 'Something knocks back. Three times. Slowly.', dur: 4 }]); audio.thump(0.5, 50); this.after(1.2, () => audio.thump(0.55, 46)); this.after(2.6, () => audio.thump(0.6, 42)); break; }
+      case 'hatch': {
+        if (f['chapter'] === 4) {
+          if (!f['echoesDone']) { g.say(LINES4.notYet); audio.thump(0.4, 50); break; }
+          if (f['hatchOpen']) break; f['hatchOpen'] = true; g.say(LINES4.hatch);
+          audio.setChase(false); if (g.caretaker.active) g.caretaker.despawn();
+          this.after(1, () => audio.thump(0.6, 46)); this.after(2.4, () => audio.thump(0.7, 42)); this.after(3.8, () => { audio.metalDoor([g.p.x, 1.2, g.p.z - 2]); g.shake(0.7); });
+          this.after(6.5, () => {
+            f['chapter4Complete'] = true; g.checkpoint();
+            ui.set({ overlay: 'none', fade: 1, fadeSlow: true }); audio.stinger(0.9);
+            window.setTimeout(() => { audio.setSilence(true); ui.set({ overlay: 'chapterEnd' }); document.exitPointerLock?.(); }, 3200);
+          });
+          break;
+        }
+        g.say([{ who: 'Elias', text: 'Something knocks back. Three times. Slowly.', dur: 4 }]); audio.thump(0.5, 50); this.after(1.2, () => audio.thump(0.55, 46)); this.after(2.6, () => audio.thump(0.6, 42)); break; }
       case 'tape': {
         audio.garbledVoice(4); g.readDoc('tape');
         break;
@@ -296,6 +331,14 @@ export class Director {
 
   private zone(id: string) {
     const g = this.g, f = g.flags, p = g.p, B = this.B();
+    if (f['chapter'] === 4) {
+      if (id === 'houseEnter') {
+        if (f['houseEntered']) return; f['houseEntered'] = true; g.setObjective(1); g.say(LINES4.enter); g.checkpoint(); g.shake(0.4);
+        this.after(0.7, () => { const d = g.doorById('front'); d?.set(false, false, true); this.glitch('hall_lamp', 1.6); });
+        this.after(60, () => this.spawnCaretaker(false, 'kitchen')); this.after(8, () => this.stepsOverhead(4));
+      }
+      return;
+    }
     switch (id) {
       case 'forGo': f['forGo'] = true; g.say(LINES3.go); g.setObjective(1); g.checkpoint(); break;
       case 'forHut': g.say(LINES3.hut); break;

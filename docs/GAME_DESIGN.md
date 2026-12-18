@@ -1,4 +1,4 @@
-# BEYOND THE SILENCE — Game Design Document (v0.3)
+# BEYOND THE SILENCE — Game Design Document (v0.4)
 
 *Some secrets should never be uncovered.*
 
@@ -6,7 +6,7 @@
 A first-person, story-driven survival horror game that runs in any modern browser. The loop is
 **Explore → Investigate → Discover → Solve → Encounter horror → Escape → Uncover the truth.**
 There is **no shooting**. The player survives by listening, hiding, reading the environment and
-solving puzzles. Chapter One is the polished, fully playable slice; Chapters Two and Three are also playable; Chapters 4–5 are designed but not built.
+solving puzzles. Chapter One is the polished, fully playable slice; Chapters Two to Four are also playable; Chapter 5 is designed but not built.
 
 ## 2. Story bible
 
@@ -36,7 +36,7 @@ She went underground to take someone's place. Her message on the tape is both a 
 | 1 | The Arrival | **Playable** — forest road, village, lodge, estate gate, Hale house (ground floor + upper floor), cellar, tape, ending choice |
 | 2 | The Listening Rooms | **Playable** — underground facility: lift lobby, decontamination, sorting hall, records, control room, listening gallery; **The Hollow** |
 | 3 | The Forest Has Eyes | **Playable** — deep forest, Watcher encounters, fetch three jeep parts, escape by jeep (a short scripted ending, not a drivable vehicle) |
-| 4 | The House That Remembers | Designed (Caretaker's history) |
+| 4 | The House That Remembers | **Playable** — return to the lit Hale house, four memory echoes, the Caretaker hunts again, the cellar hatch opens |
 | 5 | The Truth | Designed (decisions, multiple endings) |
 
 ### Chapter 1 critical path
@@ -101,3 +101,6 @@ Elias takes the lift down. The lift is dead: reset three relays (decontamination
 
 ## 6c. Chapter 3 — The Forest Has Eyes
 Elias wakes at a surface hatch in a forest region (world x≈500). Mara's red cloth marks a trail. The old jeep at its end needs fuel (ranger hut), a battery (hunter's camp) and a key (logger's lean-to), found in any order. The Caretaker and the Hollow are absent; the Watcher is the only threat. It appears every 16–36 s (faster as parts are collected). Facing it freezes it, the flashlight drives it off, and contact costs 35 health (health regenerates slowly to 60%). Pairs of red eyes in the trees blink out when looked at. Starting the jeep ends the chapter.
+
+## 6d. Chapter 4 — The House That Remembers
+Elias returns to the Hale house with every door unlocked and the power on. Four glowing memory points (nursery, study, dining room, Ines's room upstairs) replay the Hale family's last night as voiced subtitles and audio; there are no animated ghost scenes except Lily in the nursery. Each echo makes noise and calls the Caretaker, who patrols both floors and the cellar with the usual mercy rule. After all four, the sealed hatch in the cellar tape room opens and ends the chapter. Reveals: Elias was the child test subject ("the boy"); Mara carried him out; Ines stayed behind.

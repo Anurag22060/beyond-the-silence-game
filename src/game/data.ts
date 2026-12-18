@@ -274,10 +274,55 @@ export const LINES3 = {
   ] as Line[],
 };
 
+export const OBJECTIVES4 = [
+  'The house is lit again. Go inside.',
+  'The house is replaying its last night. Find the four glowing memories: nursery, study, dining room and Ines’s room upstairs.',
+  'You remember now. Go down to the cellar. Something is knocking at the sealed hatch.',
+];
+
+export const ECHO_LINES: Record<number, Line[]> = {
+  1: [
+    { who: 'Ines', text: '(humming the lullaby) Hush now, little Lily. Hush now, Eli.', dur: 4 },
+    { who: 'Dr. Hale', text: 'One more session, Ines. It only quiets for the boy.', dur: 3.6 },
+    { who: 'Ines', text: 'He is three years old, Edmund. He is not a lamp to be switched on.', dur: 4 },
+  ],
+  2: [
+    { who: 'Dr. Hale', text: '(on the telephone) No, Chairman. The chamber will not be fed again.', dur: 3.8 },
+    { who: 'Dr. Hale', text: 'Yes. The boy. Eli Vance. His sister signed the papers. She believes it is a clinic.', dur: 4.4 },
+    { who: 'Dr. Hale', text: '… Three forty-seven. I will do it at three forty-seven.', dur: 3.4 },
+  ],
+  3: [
+    { who: 'Ines', text: 'Say goodnight to Eli, Lily. We are leaving after supper.', dur: 3.6 },
+    { who: 'Mara', text: '(a girl of nine) I carried him up the back stairs. He did not cry. He never cried.', dur: 4.4 },
+    { who: 'Lily', text: 'Mama? Why is the clock stopping?', dur: 3 },
+  ],
+  4: [
+    { who: 'Ines', text: 'Take them out through the servants’ stair. Do not look back. Do not answer the house.', dur: 4.6 },
+    { who: 'Ines', text: 'He will come up for me. Let him. The children are out of the door.', dur: 4 },
+    { who: 'Mara', text: 'I did not look back, Eli. I have been looking back ever since.', dur: 4.2 },
+  ],
+};
+
+export const LINES4 = {
+  start: [
+    { who: 'Elias', text: 'Every window is lit. Eleven kilometres, and the road ended here.', dur: 4 },
+    { who: 'Elias', text: 'I have been here before. I was three.', dur: 3.2 },
+  ] as Line[],
+  enter: [{ who: 'Elias', text: 'The house is not haunted by what happened. It is replaying it. And it wants an audience.', dur: 4.6 }] as Line[],
+  all: [
+    { who: 'Elias', text: 'The boy in the sessions was me. Mara carried me out, and Ines stayed.', dur: 4.4 },
+    { who: 'Elias', text: 'The knocking is coming from the cellar. It is the hatch.', dur: 3.6 },
+  ] as Line[],
+  notYet: [{ who: 'Elias', text: 'It is not ready. The house still has memories to show me.', dur: 3.4 }] as Line[],
+  hatch: [
+    { who: 'Elias', text: 'Three knocks. Slow. I know that rhythm. I used to make it.', dur: 4 },
+  ] as Line[],
+};
+
 export const CHAPTERS = [
   { id: 1, title: 'THE ARRIVAL', blurb: 'A call from a number that stopped existing in 1994.', ready: true },
   { id: 2, title: 'THE LISTENING ROOMS', blurb: 'Below the steel door. Something blind that hears everything.', ready: true },
   { id: 3, title: 'THE FOREST HAS EYES', blurb: 'Deeper into the trees. Something moves with you.', ready: true },
-  { id: 4, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s last night, replayed.', ready: false },
+  { id: 4, title: 'THE HOUSE THAT REMEMBERS', blurb: 'The Hale family’s last night, replayed.', ready: true },
   { id: 5, title: 'THE TRUTH', blurb: 'Choose who stays quiet.', ready: false },
 ];

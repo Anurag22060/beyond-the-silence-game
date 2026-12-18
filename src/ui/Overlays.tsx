@@ -160,13 +160,22 @@ function Choice() {
 function ChapterEnd() {
   const hand = useUI(s => s.endingFlag) === 'take';
   const chapterNo = useUI(s => s.chapterNo);
+  if (chapterNo === 4) return (
+    <div className="chapter-end">
+      <p className="muted">END OF CHAPTER FOUR</p>
+      <h1>THE HOUSE THAT REMEMBERS</h1>
+      <p className="cliff">The hatch swings open without a sound. Below it, a stair that was never in the plans, and a voice that says your name the way you would say it. It sounds so patient. It has been waiting thirty years for you to come home.</p>
+      <p className="muted">Chapter Five — “The Truth” — is in development.</p>
+      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+    </div>
+  );
   if (chapterNo === 3) return (
     <div className="chapter-end">
       <p className="muted">END OF CHAPTER THREE</p>
       <h1>THE FOREST HAS EYES</h1>
       <p className="cliff">The jeep tears down a road that should not be there. Eleven kilometres, the stencil said, and it was right. The trees fall away, and ahead, lit from every window, is a house you know. Every window is looking out.</p>
-      <p className="muted">Chapter Four — “The House That Remembers” — is in development.</p>
-      <button className="btn big" onClick={() => game.exitToMenu()}>Return to menu</button>
+      <button className="btn big" onClick={() => game.newGame(4)}>Continue to Chapter Four</button>
+      <button className="btn ghost" onClick={() => game.exitToMenu()}>Return to menu</button>
     </div>
   );
   if (chapterNo === 2) return (

@@ -8,6 +8,7 @@ import { buildHouse } from './house';
 import { buildCellar } from './cellar';
 import { buildUpper, UPPER_X as UX } from './upper';
 import { buildFacility, FAC_X } from './facility';
+import { buildEchoes } from './echoes';
 import { buildForest3, FOR_X, FOREST_INTERIORS } from './forest';
 import { buildVillage2, buildMountains, newClearing, INTERIORS } from './village2';
 import { audio } from './audio';
@@ -115,6 +116,7 @@ export function buildWorld(G: GameAPI, T: TexSet, opts: WorldOpts) {
   buildVillage2(B, M, G);
   buildMountains(B);
   buildForest3(B, M, G, opts.trees);
+  buildEchoes(B, G);
 
   B.named.mergeStats = mergeStatic(B.group);
 
